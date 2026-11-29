@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Πληκτρολόγιο Επίπεδο 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ζεστό, παιχνιδιάρικο, ήρεμο — για παιδιά 6 ετών, μεγάλα στοιχεία, λίγες λέξεις
+   IDEA: το εργαστήρι των ξωτικών· κάθε αποστολή με Shift / Caps Lock στολίζει το δέντρο
+   PICTURE: η σκηνή της αποστολής + το δέντρο + μια «λάμπα» Caps Lock πάντα ορατή
+   COLOUR and TYPE: νυχτερινό μπλε, χιόνι, κόκκινο, χρυσό· Comfortaa
+   LAYOUT: τίτλος & αστέρια, σκηνή + δέντρο, κουμπιά αποστολών, σημειώσεις εκπαιδευτικού */
+:root{color-scheme:dark;--bg:#0f2a44;--bg2:#163a5c;--ink:#f6f9ff;--soft:#b9cde3;--red:#e63946;--gold:#ffc93c;--green:#1f7a4d;--ok:#5ad08a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Comfortaa,"Noto Sans",sans-serif}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,36px) max(4vw,14px)}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+h1{font-size:clamp(26px,4vw,42px);line-height:1.05;margin:0;text-wrap:balance}
+.lvl{font:700 15px Comfortaa,sans-serif;color:var(--gold);display:block;margin-bottom:6px}
+.stars{display:flex;gap:6px}
+.stars svg{width:38px;height:38px}
+.main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px}
+@media(max-width:760px){.main{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--bg2);border-radius:28px;padding:clamp(16px,3vw,30px);min-height:480px;display:flex;flex-direction:column;gap:14px;box-shadow:0 14px 0 #0a1f33;outline:none}
+.stage:focus-visible{box-shadow:0 0 0 4px var(--gold),0 14px 0 #0a1f33}
+.instr{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.instr h2{font-size:clamp(22px,3vw,32px);line-height:1.15;margin:0;flex:1 1 260px}
+.btn{font:700 18px Comfortaa,sans-serif;border:0;border-radius:18px;padding:12px 20px;min-height:48px;cursor:pointer;background:var(--gold);color:#3a2600;box-shadow:0 5px 0 #b88a1a}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b88a1a}
+.btn:focus-visible{outline:4px solid #fff;outline-offset:2px}
+.btn.ghost{background:#2b5680;color:var(--ink);box-shadow:0 5px 0 #0a1f33}
+.btn.sm{font-size:15px;padding:8px 14px;min-height:44px}
+.scene{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:220px}
+.kbd{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.key{background:#e9eef6;color:#1b2a3a;border-radius:10px;min-width:54px;height:54px;padding:0 10px;display:grid;place-items:center;font:700 20px Comfortaa,sans-serif;box-shadow:0 5px 0 #8a9bb0;position:relative}
+.key.hot{background:var(--gold);box-shadow:0 5px 0 #b88a1a;animation:pulse 1.2s infinite}
+.key.down{background:var(--ok);box-shadow:0 1px 0 #2f8a58;transform:translateY(4px);animation:none}
+.key .led{position:absolute;top:6px;left:8px;width:10px;height:10px;border-radius:50%;background:#7d8ea3}
+.key .led.on{background:#3cff7a;box-shadow:0 0 10px #3cff7a}
+@keyframes pulse{50%{transform:translateY(-4px)}}
+.msg{min-height:34px;text-align:center;font:700 22px Comfortaa,sans-serif}
+.msg.good{color:var(--ok)}.msg.try{color:#ffb4b4}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.capsbar{display:flex;align-items:center;gap:10px;justify-content:center;font:700 16px Comfortaa,sans-serif;color:var(--soft)}
+.lamp{width:22px;height:22px;border-radius:50%;background:#33506d;border:3px solid #0a1f33}
+.lamp.on{background:#3cff7a;box-shadow:0 0 16px #3cff7a}
+.sign{background:#7a4a2a;border:6px solid #5a3218;border-radius:16px;padding:14px 22px;font:700 clamp(26px,5vw,46px) Comfortaa,sans-serif;color:#fff8e6;text-align:center;box-shadow:0 8px 0 #3a1f0c}
+.word{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.word span{width:clamp(40px,7.5vw,66px);height:clamp(54px,10vw,84px);border-radius:14px;background:#1d4a73;display:grid;place-items:center;font:700 clamp(28px,5.5vw,48px) Comfortaa,sans-serif;color:#9bb8d6}
+.word span.sp{background:transparent;width:20px}
+.word span.done{background:var(--ok);color:#06331b}
+.word span.next{background:var(--gold);color:#3a2600;animation:pulse 1.2s infinite}
+.pair{display:flex;align-items:center;gap:clamp(10px,3vw,28px)}
+.ballL{width:clamp(110px,20vw,160px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:700 clamp(54px,10vw,84px) Comfortaa,sans-serif;color:#fff;box-shadow:inset -12px -14px 0 rgba(0,0,0,.18),inset 10px 10px 0 rgba(255,255,255,.18)}
+.ballL.q{background:#1d4a73!important;color:var(--gold);border:4px dashed var(--gold);box-shadow:none}
+.arrow{font:700 48px Comfortaa,sans-serif;color:var(--gold)}
+.tag{font:700 16px Comfortaa,sans-serif;color:var(--soft);text-align:center;margin-top:6px}
+.side{background:linear-gradient(#173f63,#0d2238);border-radius:28px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.side svg{width:100%;max-width:340px;height:auto}
+.side p{margin:0;color:var(--soft);text-align:center;font-size:15px}
+.menu{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.menu button{font:700 15px Comfortaa,sans-serif;background:#1d4a73;color:var(--ink);border:2px solid transparent;border-radius:14px;padding:8px 14px;min-height:44px;cursor:pointer}
+.menu button.on{border-color:var(--gold)}
+.menu button.won::after{content:" ★";color:var(--gold)}
+.start{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;flex:1}
+.start .big{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0;text-wrap:balance}
+.cert{background:#fff8e6;color:#3a2600;border-radius:22px;padding:22px;text-align:center;border:6px double var(--red);width:min(100%,540px)}
+.cert h3{font:700 clamp(24px,3.5vw,32px)/1.1 Comfortaa,sans-serif;margin:6px 0;color:var(--red)}
+.cert input{font:700 24px Comfortaa,sans-serif;text-align:center;border:0;border-bottom:3px solid #c9a24a;background:transparent;color:#3a2600;width:100%;padding:6px}
+.cert input:focus{outline:none;border-color:var(--red)}
+.notes{margin-top:26px;background:#0b2135;border-radius:22px;padding:clamp(16px,3vw,28px)}
+.notes h2{font-size:24px;margin:0 0 8px}
+.notes summary{cursor:pointer;font:700 18px Comfortaa,sans-serif;min-height:44px;display:flex;align-items:center}
+.notes ul{padding-inline-start:1.3em;max-width:75ch}
+.notes li{margin:4px 0;color:var(--soft)}
+.notes b{color:var(--ink)}
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:5}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<script type='text/javascript' nonce='v7EXdBidj3IfGCfm5ARAiA==' src='https://3dcfbf3f-ce96-4278-a871-af53494602eb.frame.claudeusercontent.com/itfi1V0TIhWOOPn8uMNgrfol3_HGzsOEh8upB9SXoGVPywt9em5N3wa_ya85LSL6pxxMsLWJgFYucIANWL13zN7p60HJYPQHmP_bNCOUmjtQt3W1nb5JNev8vCas0IzLZPRZHkT8ytVOPYcxK0t3eR1S7g4L3JvgW2IFJrCgdxVEPaF0CcPbDPElrl2gXrGNNax6pWVohNLERgmM1IAn56tnc1-WN0GE1jPFQj8NvR_HEX68LGkQV3es0atqQ7saj9s3br9pbH8k_fWFavun5OchJ4IEyFcWFhYID1GjBYJJwcnWrqHQWKgyScwIarbp2EKTPq0T0hCVN_uxVJPcsDbmgXFpvG-4H9dwWduyOkr_JYrlHeVIg2JDIkwMiaQl4WldLzPfFDYPD__OcaypSt2hyEVixVjKXEk37G6_fT6UTVaX15SCt4mPH-bSYR5NMUcq7C2teM1tozbooI5KR4u8N0XZAc7RxMnHsGQLm4LuVMMAUov7hn_Pd55xvBmEtm7UlGA0348UX8ed4tlCG9vz_ltGA9MwJAm7cl3Cu6FeWKO1wOW7qKHjFWMrVgSuK5cGazBn0d9cvvWMSPfmTjZ6bCW5ht5uKTesh3SS6Pe5-vq8UtUSVjIjzdJp4UsJfuPvdrhSESb23WDrdmTS-_Z7HatN6_ZdbAIiwhkp0_kRLRdNpKGB8rKNyW5nAd6IBFkFPcUFxg6YCZ0MbKimuA'></script></head>
+<body>
+<canvas id="snow"></canvas>
+<canvas id="fx"></canvas>
+<div class="wrap">
+  <header>
+    <h1><span class="lvl">Επίπεδο 2 · Κεφαλαία και μικρά</span>Τα ξωτικά γράφουν κάρτες!</h1>
+    <div class="stars" id="stars" aria-label="Αστέρια"></div>
+  </header>
+
+  <div class="main">
+    <section class="stage" id="stage" tabindex="0" aria-live="polite"></section>
+    <aside class="side">
+      <svg viewBox="0 0 300 360" aria-label="Το δέντρο μας">
+        <polygon id="topstar" points="150,8 160,34 188,34 166,50 174,76 150,60 126,76 134,50 112,34 140,34" fill="#3d5a78"/>
+        <polygon points="150,48 70,150 230,150" fill="#1f7a4d"/>
+        <polygon points="150,48 150,150 230,150" fill="#18663f"/>
+        <polygon points="150,100 50,225 250,225" fill="#1f7a4d"/>
+        <polygon points="150,100 150,225 250,225" fill="#18663f"/>
+        <polygon points="150,165 30,305 270,305" fill="#1f7a4d"/>
+        <polygon points="150,165 150,305 270,305" fill="#18663f"/>
+        <rect x="132" y="305" width="36" height="34" fill="#7a4a2a"/>
+        <rect x="150" y="305" width="18" height="34" fill="#653b20"/>
+        <g id="orns"></g>
+      </svg>
+      <p id="treeTxt"></p>
+      <div class="capsbar"><span class="lamp" id="lamp"></span><span id="lampTxt">Caps Lock: ;</span></div>
+    </aside>
+  </div>
+
+  <nav class="menu" id="menu" aria-label="Αποστολές"></nav>
+
+  <section class="notes">
+    <details>
+      <summary>Για τον/την εκπαιδευτικό</summary>
+      <h2>Πώς δουλεύει</h2>
+      <ul>
+        <li><b>Στόχος:</b> διάκριση κεφαλαίων και μικρών γραμμάτων και χρήση των πλήκτρων <b>Shift</b> (για ένα κεφαλαίο) και <b>Caps Lock</b> (για πολλά κεφαλαία στη σειρά).</li>
+        <li><b>Αποστολές:</b> 1) γνωριμία με το Caps Lock, 2) κεφαλαίο με Shift, 3) μικρό ή κεφαλαίο, 4) ονόματα που γιορτάζουν με κεφαλαίο το πρώτο γράμμα, 5) η κάρτα «ΚΑΛΑ ΧΡΙΣΤΟΥΓΕΝΝΑ» με Caps Lock.</li>
+        <li><b>Λάμπα Caps Lock:</b> στο πλάι φαίνεται αν το Caps Lock είναι αναμμένο ή σβηστό (ενημερώνεται μόλις πατηθεί κάποιο πλήκτρο). Και το πλήκτρο Shift στην οθόνη γίνεται πράσινο όσο το κρατάει το παιδί.</li>
+        <li><b>Έξυπνη βοήθεια:</b> αν το παιδί πατήσει το σωστό γράμμα αλλά βγει μικρό αντί για κεφαλαίο (ή το αντίθετο), το παιχνίδι του λέει τι να κάνει: «Κράτα πατημένο το Shift», «Σβήσε το Caps Lock» κ.λπ.</li>
+        <li><b>Τόνοι:</b> οι λέξεις φαίνονται με τόνο, αλλά το παιδί γράφει το γράμμα χωρίς τόνο. Ο τόνος μένει για επόμενο επίπεδο. Το τελικό «ς» δέχεται και το «σ».</li>
+        <li>Τα γράμματα αναγνωρίζονται από τη θέση του πλήκτρου, άρα δουλεύουν και με ελληνικό και με αγγλικό πληκτρολόγιο ενεργό.</li>
+      </ul>
+    </details>
+  </section>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const stage=$('#stage'),starsEl=$('#stars'),orns=$('#orns'),menu=$('#menu');
+let level=-1,won=[false,false,false,false,false],busy=false,started=false,audio=null,caps=null,shiftDown=false;
+
+/* ---------- ήχος & φωνή ---------- */
+function ac(){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume()}catch(e){}return audio}
+function tone(f,t0,d,type='triangle',v=.18){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,a.currentTime+t0);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t0+d);o.connect(g).connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d+.05)}
+const good=()=>{tone(880,0,.12);tone(1320,.08,.18)};
+const bad=()=>tone(220,0,.25,'sine',.12);
+function jingle(){const E=659,G=784,C=523,D=587;[[E,0],[E,.22],[E,.44],[E,.8],[E,1.02],[E,1.24],[E,1.6],[G,1.82],[C,2.04],[D,2.3],[E,2.56]].forEach(([f,t])=>tone(f,t,.3,'triangle',.16))}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='el-GR';u.rate=.88;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith('el'));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+
+/* ---------- γράμματα ---------- */
+const CODE={KeyA:'Α',KeyB:'Β',KeyG:'Γ',KeyD:'Δ',KeyE:'Ε',KeyZ:'Ζ',KeyH:'Η',KeyU:'Θ',KeyI:'Ι',KeyK:'Κ',KeyL:'Λ',KeyM:'Μ',KeyN:'Ν',KeyJ:'Ξ',KeyO:'Ο',KeyP:'Π',KeyR:'Ρ',KeyS:'Σ',KeyT:'Τ',KeyY:'Υ',KeyF:'Φ',KeyX:'Χ',KeyC:'Ψ',KeyV:'Ω'};
+const NAMES={Α:'άλφα',Β:'βήτα',Γ:'γάμμα',Δ:'δέλτα',Ε:'έψιλον',Ζ:'ζήτα',Η:'ήτα',Θ:'θήτα',Ι:'γιώτα',Κ:'κάπα',Λ:'λάμδα',Μ:'μι',Ν:'νι',Ξ:'ξι',Ο:'όμικρον',Π:'πι',Ρ:'ρο',Σ:'σίγμα',Τ:'ταυ',Υ:'ύψιλον',Φ:'φι',Χ:'χι',Ψ:'ψι',Ω:'ωμέγα'};
+const base=c=>c.normalize('NFD').replace(/[̀-ͯ]/g,'').normalize('NFC');
+const isUp=c=>c!==c.toLowerCase();
+/* τι γράμμα έβγαλε το παιδί; → {L:'Α', up:true} ή {sp:true} ή null */
+function produced(e){
+  if(e.code==='Space')return {sp:true};
+  if(e.key&&/^[Ͱ-Ͽ]$/.test(e.key)){let k=base(e.key);if(k==='ς')return {L:'Σ',up:false,fin:true};return {L:k.toUpperCase(),up:isUp(k)}}
+  if(e.code==='KeyW')return {L:'Σ',up:false,fin:true};
+  const L=CODE[e.code];if(!L)return null;
+  return {L,up:e.getModifierState('CapsLock')!==e.shiftKey};
+}
+/* έλεγχος ενός στόχου (χαρακτήρα) → 'ok' | 'case' | false */
+function check(e,t){
+  const p=produced(e);if(!p)return false;
+  if(t===' ')return p.sp?'ok':false;
+  if(p.sp)return false;
+  const b=base(t),T=b==='ς'?'Σ':b.toUpperCase(),wantUp=isUp(b);
+  if(p.L!==T)return false;
+  return p.up===wantUp?'ok':'case';
+}
+function caseHint(t){
+  const wantUp=isUp(base(t));
+  if(wantUp)return caps?'Το Caps Lock είναι αναμμένο, άφησε το Shift!':'Βγήκε μικρό! Κράτα πατημένο το Shift.';
+  return caps?'Βγήκε κεφαλαίο! Σβήσε το Caps Lock.':'Βγήκε κεφαλαίο! Άφησε το Shift.';
+}
+const lname=t=>{if(t===' ')return 'το κενό, το διάστημα';const b=base(t),U=b==='ς'?'Σ':b.toUpperCase();return (isUp(b)?'κεφαλαίο ':'μικρό ')+(NAMES[U]||U)};
+
+/* ---------- σχέδια ---------- */
+const ball=c=>`<svg viewBox="0 0 60 60"><rect x="25" y="4" width="10" height="8" rx="2" fill="#c9a24a"/><circle cx="30" cy="35" r="22" fill="${c}"/><circle cx="22" cy="27" r="6" fill="#fff" opacity=".45"/><path d="M10 38q20 8 40 0" stroke="#fff" stroke-width="3" fill="none" opacity=".5"/></svg>`;
+const starSvg=on=>`<svg viewBox="0 0 40 40"><polygon points="20,2 25,15 39,15 28,24 32,38 20,30 8,38 12,24 1,15 15,15" fill="${on?'#ffc93c':'#2b4c6e'}"/></svg>`;
+const strip=s=>s.replace(/<\/?svg[^>]*>/g,'');
+const ORN=[['#e63946',95,140],['#ffc93c',190,190],['#4cc9f0',110,250],['#f28cd0',205,275],['#ffffff',150,205]];
+const BC=['#e63946','#1f9d6b','#3a86d4','#c2449b','#d98a1a','#7a5cd6'];
+
+/* μικρό πληκτρολόγιο: Caps Lock, γράμμα, Shift */
+function kb(o={}){
+  const cap=`<div class="key${o.caps?' hot':''}" style="min-width:110px"><span class="led${caps?' on':''}"></span>Caps Lock</div>`;
+  const sh=`<div class="key${shiftDown?' down':o.shift?' hot':''}" style="min-width:110px">⇧ Shift</div>`;
+  const let_=o.letter?`<div class="key hot">${o.letter}</div>`:'';
+  const sp=o.space?`<div class="key hot" style="min-width:200px">διάστημα</div>`:'';
+  return cap+sh+let_+sp;
+}
+function render(){
+  starsEl.innerHTML=won.map(starSvg).join('');
+  orns.innerHTML=ORN.map(([c,x,y],i)=>won[i]?`<g transform="translate(${x-22},${y-22}) scale(.75)">${strip(ball(c))}</g>`:'').join('');
+  const all=won.every(Boolean);
+  $('#topstar').setAttribute('fill',all?'#ffc93c':'#3d5a78');
+  $('#treeTxt').textContent=all?'Το δέντρο έλαμψε! Μπράβο σου!':`Μπάλες στο δέντρο: ${won.filter(Boolean).length} από 5`;
+  menu.innerHTML=['Αρχή',...LEVELS.map((l,i)=>`${i+1}. ${l.short}`)].map((t,i)=>`<button data-i="${i-1}" class="${i-1===level?'on':''} ${i>0&&won[i-1]?'won':''}">${t}</button>`).join('')+`<button data-reset="1">Από την αρχή</button>`;
+}
+function lampUpd(){$('#lamp').className='lamp'+(caps?' on':'');$('#lampTxt').textContent='Caps Lock: '+(caps===null?'πάτα ένα πλήκτρο':caps?'ΑΝΑΜΜΕΝΟ':'σβηστό')}
+
+/* γενική αποστολή «γράψε τους στόχους» */
+function seqMission(o){return Object.assign({
+  init(){this.w=0;this.i=0},
+  cur(){return this.items[Math.min(this.w,this.items.length-1)]},
+  tgt(){return this.w>=this.items.length?null:this.cur()[this.i]},
+  hint(){const t=this.tgt();return t?`Γράψε ${lname(t)}.`:''},
+  kbd(){const t=this.tgt();if(!t)return kb();if(t===' ')return kb({space:1});const b=base(t),U=b==='ς'?'Σ':b.toUpperCase();return kb({letter:U,shift:isUp(b)&&!caps&&!this.capsMode,caps:this.capsMode&&!caps})},
+  key(e){const t=this.tgt();if(!t)return false;const r=check(e,t);if(r!=='ok')return r==='case'?{hint:caseHint(t)}:false;
+    this.i++;if(this.i>=this.cur().length){this.w++;this.i=0;if(this.w>=this.items.length)return 'done';return 'word'}return true}
+},o)}
+
+const LEVELS=[
+ {short:'Caps Lock',title:'Βρες το πλήκτρο Caps Lock και πάτα το. Δες τι παθαίνει η ταμπέλα!',
+  say:'Βρες το πλήκτρο Κάπς Λοκ, αριστερά στο πληκτρολόγιο, και πάτα το. Δες τι παθαίνει η ταμπέλα! Πάτα το τέσσερις φορές.',
+  init(){this.n=0;this.st=caps},
+  hint(){return ''},
+  scene(){const T='Καλά Χριστούγεννα';const s=caps?base(T).toUpperCase():T.toLowerCase();return `<div class="sign">${s}</div><div class="tag">${caps?'Caps Lock ΑΝΑΜΜΕΝΟ: όλα ΚΕΦΑΛΑΙΑ':'Caps Lock σβηστό: μικρά γράμματα'}</div><div class="tag">Πατήματα: ${this.n} από 4</div>`},
+  kbd(){return kb({caps:1})},
+  key(e){if(e.code!=='CapsLock')return false;let v;try{v=e.getModifierState('CapsLock')}catch(_){return 'skip'}if(this.st===null){if(e.type!=='keyup')return 'skip';this.st=v;}else if(v===this.st)return 'skip';else this.st=v;this.n++;return this.n>=4?'done':'caps'}},
+ seqMission({short:'Shift',title:'Κάνε το μικρό γράμμα κεφαλαίο! Κράτα πατημένο το Shift και πάτα το γράμμα.',
+  say:'Κάνε το μικρό γράμμα κεφαλαίο! Κράτα πατημένο το Σιφτ και μετά πάτα το γράμμα.',
+  items:['Α','Ε','Ο','Τ','Ν'],
+  scene(){const t=this.cur(),c=BC[this.w%6],done=this.w>=this.items.length;return `<div class="pair"><div><div class="ballL" style="background:${c}">${t.toLowerCase()}</div><div class="tag">μικρό</div></div><div class="arrow">→</div><div><div class="ballL ${done?'':'q'}" style="background:${c}">${done?t:'?'}</div><div class="tag">κεφαλαίο</div></div></div>`}}),
+ seqMission({short:'Μικρό ή κεφαλαίο;',title:'Μικρό ή κεφαλαίο; Γράψε το γράμμα ακριβώς όπως το βλέπεις!',
+  say:'Κοίτα καλά: είναι μικρό ή κεφαλαίο; Γράψε το γράμμα ακριβώς όπως το βλέπεις. Για κεφαλαίο, κράτα το Σιφτ.',
+  items:['μ','Β','ε','Π','κ','Δ'],
+  kbd(){const t=this.tgt();if(!t)return kb();return kb({letter:t.toUpperCase()})},
+  scene(){const t=this.cur(),c=BC[this.w%6];return `<div class="ballL" style="background:${c}">${t}</div><div class="tag">${this.w>=this.items.length?'Μπράβο!':'Ποιο είναι αυτό;'}</div>`}}),
+ seqMission({short:'Ονόματα',title:'Ποιοι γιορτάζουν; Τα ονόματα ξεκινούν με κεφαλαίο!',
+  say:'Ποιοι γιορτάζουν τα Χριστούγεννα και την Πρωτοχρονιά; Γράψε τα ονόματα. Το πρώτο γράμμα είναι κεφαλαίο, με το Σιφτ. Τα άλλα είναι μικρά.',
+  items:['Χρήστος','Χριστίνα','Βασίλης'],
+  scene(){const w=this.cur(),fin=this.w>=this.items.length,ii=fin?w.length:this.i;return `<div class="word">${[...w].map((ch,j)=>`<span class="${j<ii?'done':j===ii?'next':''}">${ch}</span>`).join('')}</div><div class="tag">Όνομα ${Math.min(this.w+1,this.items.length)} από ${this.items.length}</div>`}}),
+ seqMission({short:'Κάρτα',capsMode:true,title:'Γράψε την κάρτα με ΚΕΦΑΛΑΙΑ! Άναψε πρώτα το Caps Lock.',
+  say:'Γράψε την κάρτα με κεφαλαία γράμματα! Άναψε πρώτα το Κάπς Λοκ, για να μη χρειάζεσαι το Σιφτ. Ανάμεσα στις λέξεις πάτα το διάστημα.',
+  items:['ΚΑΛΑ ΧΡΙΣΤΟΥΓΕΝΝΑ'],
+  scene(){const w=this.cur(),fin=this.w>=this.items.length,ii=fin?w.length:this.i;return `<div class="word">${[...w].map((ch,j)=>ch===' '?`<span class="sp ${j===ii?'next':j<ii?'done':''}"></span>`:`<span class="${j<ii?'done':j===ii?'next':''}">${ch}</span>`).join('')}</div>`}})
+];
+const PRAISE=['Μπράβο!','Τέλεια!','Σούπερ!','Ωραία!','Πολύ καλά!'];
+
+function hintSay(first){const L=LEVELS[level];if(!L)return;const h=L.hint();say((first?L.say+' ':'')+h)}
+
+function showStart(){
+  level=-1;busy=false;
+  stage.innerHTML=`<div class="start"><div class="pair"><div class="ballL" style="background:#e63946">α</div><div class="arrow">→</div><div class="ballL" style="background:#1f9d6b">Α</div></div><p class="big">Τα ξωτικά γράφουν κάρτες με μικρά και ΚΕΦΑΛΑΙΑ γράμματα!</p><p style="color:var(--soft);margin:0;max-width:46ch">Μάθε τα δύο μαγικά πλήκτρα, το Shift και το Caps Lock, και στόλισε το δέντρο.</p><button class="btn" id="go">Ξεκινάμε!</button></div>`;
+  $('#go').onclick=()=>{started=true;ac();go(won.indexOf(false)<0?0:won.indexOf(false))};
+  render();
+}
+function go(i){
+  level=i;busy=false;const L=LEVELS[i];L.init();
+  stage.innerHTML=`<div class="instr"><h2>${i+1}. ${L.title}</h2><button class="btn ghost sm" id="again">Άκου ξανά</button></div>
+   <div class="scene" id="scene">${L.scene()}</div>
+   <div class="msg" id="msg"></div>
+   <div class="kbd" id="kbd">${L.kbd()}</div>`;
+  $('#again').onclick=()=>{hintSay(true);stage.focus()};
+  stage.focus();render();hintSay(true);
+}
+function refresh(){if(level<0||busy)return;const L=LEVELS[level];const s=$('#scene'),k=$('#kbd');if(s)s.innerHTML=L.scene();if(k)k.innerHTML=L.kbd()}
+function msg(t,c){const m=$('#msg');if(m){m.textContent=t;m.className='msg '+c}}
+
+function finish(){
+  busy=true;won[level]=true;jingle();confetti(90);render();
+  const all=won.every(Boolean),next=won.indexOf(false);
+  setTimeout(()=>{
+    if(all){cert();return}
+    stage.innerHTML=`<div class="start"><svg viewBox="0 0 60 60" style="width:130px">${strip(ball(ORN[level][0]))}</svg><p class="big">Μπράβο! Κέρδισες ένα αστέρι και μια μπάλα για το δέντρο!</p><button class="btn" id="nx">Επόμενη αποστολή →</button><p style="color:var(--soft);margin:0">ή πάτα Enter</p></div>`;
+    say('Μπράβο! Κέρδισες ένα αστέρι και μια μπάλα για το δέντρο!');
+    $('#nx').onclick=()=>go(next);
+    setTimeout(()=>{busy='next'},900);
+    stage.focus();
+  },1100);
+}
+function cert(){
+  busy=true;confetti(220);
+  stage.innerHTML=`<div class="start"><div class="cert"><svg viewBox="0 0 40 40" style="width:56px">${strip(starSvg(1))}</svg><div>Δίπλωμα · Επίπεδο 2</div><h3>Ξωτικό των ΚΕΦΑΛΑΙΩΝ και των μικρών</h3><input id="nm" aria-label="Το όνομά σου" placeholder="Γράψε το όνομά σου" autocomplete="off"><p style="margin:10px 0 0">Ξέρω να χρησιμοποιώ το Shift και το Caps Lock!<br>ΚΑΛΑ ΧΡΙΣΤΟΥΓΕΝΝΑ!</p></div><button class="btn ghost" id="rs">Παίξε ξανά</button></div>`;
+  say('Συγχαρητήρια! Ολοκλήρωσες όλες τις αποστολές! Τώρα ξέρεις να γράφεις κεφαλαία και μικρά! Γράψε το όνομά σου στο δίπλωμα, με κεφαλαίο το πρώτο γράμμα! Καλά Χριστούγεννα!');
+  $('#rs').onclick=()=>{won=won.map(()=>false);showStart()};
+}
+
+function syncMods(e){
+  try{const c=e.getModifierState('CapsLock');if(c!==caps){caps=c;lampUpd();return true}}catch(_){}
+  return false;
+}
+document.addEventListener('keyup',e=>{
+  let ch=syncMods(e);
+  if(e.key==='Shift'){shiftDown=false;ch=true}
+  if(e.code==='CapsLock'&&level===0&&!busy&&started){handle(e);return}
+  if(ch)refresh();
+});
+document.addEventListener('keydown',e=>{
+  if(e.target&&e.target.tagName==='INPUT')return;
+  let ch=syncMods(e);
+  if(e.key==='Shift'){if(!shiftDown){shiftDown=true;ch=true}}
+  if(!started||level<0){if(ch)refresh();return}
+  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
+  if(e.repeat)return;
+  if(busy==='next'){if(e.code==='Enter'||e.code==='NumpadEnter'){e.preventDefault();go(won.indexOf(false))}return}
+  if(busy)return;
+  if(e.code==='CapsLock'){if(level===0)handle(e);else refresh();return}
+  if(['Shift','Control','Alt','Meta','Tab','AltGraph'].includes(e.key)){if(ch)refresh();return}
+  e.preventDefault();handle(e);
+});
+function handle(e){
+  const L=LEVELS[level];const r=L.key(e);
+  if(r==='skip')return;
+  if(r==='done'){refresh();msg(PRAISE[Math.floor(Math.random()*5)],'good');good();finish();return}
+  if(r==='caps'){tone(caps?990:660,0,.15);refresh();msg(caps?'ΚΕΦΑΛΑΙΑ!':'μικρά!','good');say(caps?'Κεφαλαία!':'Μικρά!');return}
+  if(r&&r.hint){bad();msg(r.hint,'try');say(r.hint);shake();return}
+  if(r){good();refresh();msg(PRAISE[Math.floor(Math.random()*5)],'good');if(r==='word')say('Μπράβο! Πάμε στο επόμενο.');setTimeout(()=>hintSay(false),r==='word'?1400:350);return}
+  bad();msg('Δοκίμασε ξανά! Κοίτα τα κίτρινα πλήκτρα.','try');shake();
+}
+function shake(){const s=$('#scene');if(!s)return;s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake')}
+
+menu.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.reset){won=won.map(()=>false);showStart();return}
+  const i=+b.dataset.i;started=true;ac();if(i<0)showStart();else go(i)});
+
+/* ---------- χιόνι & κομφετί ---------- */
+const sn=$('#snow'),sx=sn.getContext('2d'),fx=$('#fx'),fc=fx.getContext('2d');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let flakes=[],parts=[];
+function size(){sn.width=fx.width=innerWidth;sn.height=fx.height=innerHeight;flakes=Array.from({length:Math.min(120,innerWidth/10)},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1+Math.random()*3,s:.3+Math.random()*.8}))}
+function confetti(n){if(reduce)return;const cs=['#e63946','#ffc93c','#4cc9f0','#5ad08a','#fff','#f28cd0'];for(let i=0;i<n;i++)parts.push({x:innerWidth/2,y:innerHeight/2.5,vx:(Math.random()-.5)*14,vy:-Math.random()*12-3,c:cs[i%6],a:Math.random()*6,l:120})}
+function loop(){
+  sx.clearRect(0,0,sn.width,sn.height);sx.fillStyle='rgba(255,255,255,.75)';
+  for(const f of flakes){if(!reduce){f.y+=f.s;f.x+=Math.sin(f.y/40)*.3;if(f.y>sn.height){f.y=-5;f.x=Math.random()*sn.width}}sx.beginPath();sx.arc(f.x,f.y,f.r,0,7);sx.fill()}
+  fc.clearRect(0,0,fx.width,fx.height);
+  parts=parts.filter(p=>p.l-->0);for(const p of parts){p.vy+=.3;p.x+=p.vx;p.y+=p.vy;p.a+=.2;fc.save();fc.translate(p.x,p.y);fc.rotate(p.a);fc.fillStyle=p.c;fc.fillRect(-5,-3,10,6);fc.restore()}
+  requestAnimationFrame(loop);
+}
+addEventListener('resize',size);size();loop();
+lampUpd();showStart();
+}
+</script>
+</body>
+</html>
