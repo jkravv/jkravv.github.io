@@ -9,7 +9,7 @@
 | `keyboard/` | Πληκτρολόγιο: `level1.html`, `level2.html`, `level3.html`, `letter.html` (Γράμμα στον Άη Βασίλη) |
 | `language/` | `tonismos.html` – Εργαστήρι Τονισμού (Β' Δημοτικού) |
 | `stories/` | `christmas-carol.html`, `scrooge-mission.html`, `santa-secret.html` |
-| `games/` | `escape-room.html`, `snowball.html` |
+| `games/` | `escape-room.html`, `snowball.html`, `xotikoulis.html` |
 
 Κάθε νέα δραστηριότητα μπαίνει στον κατάλληλο φάκελο, με όνομα αρχείου σε λατινικούς πεζούς χαρακτήρες χωρίς κενά (π.χ. `games/new-game.html`), και προστίθεται ως κάρτα στο `index.html`.
 
