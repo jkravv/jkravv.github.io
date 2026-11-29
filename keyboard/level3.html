@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Πληκτρολόγιο Επίπεδο 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ζεστό, παιχνιδιάρικο, ήρεμο — για παιδιά 6 ετών, μεγάλα στοιχεία, λίγες λέξεις
+   IDEA: ο τόνος πέφτει σαν νιφάδα πάνω στο φωνήεν· κάθε αποστολή στολίζει το δέντρο
+   PICTURE: η σκηνή της αποστολής + το δέντρο + μια «λάμπα» Caps Lock πάντα ορατή
+   COLOUR and TYPE: νυχτερινό μπλε, χιόνι, κόκκινο, χρυσό· Comfortaa
+   LAYOUT: τίτλος & αστέρια, σκηνή + δέντρο, κουμπιά αποστολών, σημειώσεις εκπαιδευτικού */
+:root{color-scheme:dark;--bg:#0f2a44;--bg2:#163a5c;--ink:#f6f9ff;--soft:#b9cde3;--red:#e63946;--gold:#ffc93c;--green:#1f7a4d;--ok:#5ad08a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Comfortaa,"Noto Sans",sans-serif}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,36px) max(4vw,14px)}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+h1{font-size:clamp(26px,4vw,42px);line-height:1.05;margin:0;text-wrap:balance}
+.lvl{font:700 15px Comfortaa,sans-serif;color:var(--gold);display:block;margin-bottom:6px}
+.stars{display:flex;gap:6px}
+.stars svg{width:38px;height:38px}
+.main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px}
+@media(max-width:760px){.main{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--bg2);border-radius:28px;padding:clamp(16px,3vw,30px);min-height:480px;display:flex;flex-direction:column;gap:14px;box-shadow:0 14px 0 #0a1f33;outline:none}
+.stage:focus-visible{box-shadow:0 0 0 4px var(--gold),0 14px 0 #0a1f33}
+.instr{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.instr h2{font-size:clamp(22px,3vw,32px);line-height:1.15;margin:0;flex:1 1 260px}
+.btn{font:700 18px Comfortaa,sans-serif;border:0;border-radius:18px;padding:12px 20px;min-height:48px;cursor:pointer;background:var(--gold);color:#3a2600;box-shadow:0 5px 0 #b88a1a}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b88a1a}
+.btn:focus-visible{outline:4px solid #fff;outline-offset:2px}
+.btn.ghost{background:#2b5680;color:var(--ink);box-shadow:0 5px 0 #0a1f33}
+.btn.sm{font-size:15px;padding:8px 14px;min-height:44px}
+.scene{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:220px}
+.kbd{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.key{background:#e9eef6;color:#1b2a3a;border-radius:10px;min-width:54px;height:54px;padding:0 10px;display:grid;place-items:center;font:700 20px Comfortaa,sans-serif;box-shadow:0 5px 0 #8a9bb0;position:relative}
+.key.hot{background:var(--gold);box-shadow:0 5px 0 #b88a1a;animation:pulse 1.2s infinite}
+.key.down{background:var(--ok);box-shadow:0 1px 0 #2f8a58;transform:translateY(4px);animation:none}
+.key .led{position:absolute;top:6px;left:8px;width:10px;height:10px;border-radius:50%;background:#7d8ea3}
+.key .led.on{background:#3cff7a;box-shadow:0 0 10px #3cff7a}
+@keyframes pulse{50%{transform:translateY(-4px)}}
+.msg{min-height:34px;text-align:center;font:700 22px Comfortaa,sans-serif}
+.msg.good{color:var(--ok)}.msg.try{color:#ffb4b4}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.capsbar{display:flex;align-items:center;gap:10px;justify-content:center;font:700 16px Comfortaa,sans-serif;color:var(--soft)}
+.lamp{width:22px;height:22px;border-radius:50%;background:#33506d;border:3px solid #0a1f33}
+.lamp.on{background:#3cff7a;box-shadow:0 0 16px #3cff7a}
+.sign{background:#7a4a2a;border:6px solid #5a3218;border-radius:16px;padding:14px 22px;font:700 clamp(26px,5vw,46px) Comfortaa,sans-serif;color:#fff8e6;text-align:center;box-shadow:0 8px 0 #3a1f0c}
+.word{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.word span{width:clamp(40px,7.5vw,66px);height:clamp(54px,10vw,84px);border-radius:14px;background:#1d4a73;display:grid;place-items:center;font:700 clamp(28px,5.5vw,48px) Comfortaa,sans-serif;color:#9bb8d6}
+.word span{position:relative}
+.word span.sp{background:transparent;width:20px}
+.word span.done{background:var(--ok);color:#06331b}
+.word span.next{background:var(--gold);color:#3a2600;animation:pulse 1.2s infinite}
+.pair{display:flex;align-items:center;gap:clamp(10px,3vw,28px)}
+.ballL{width:clamp(110px,20vw,160px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:700 clamp(54px,10vw,84px) Comfortaa,sans-serif;color:#fff;box-shadow:inset -12px -14px 0 rgba(0,0,0,.18),inset 10px 10px 0 rgba(255,255,255,.18)}
+.ballL.q{background:#1d4a73!important;color:var(--gold);border:4px dashed var(--gold);box-shadow:none}
+.arrow{font:700 48px Comfortaa,sans-serif;color:var(--gold)}
+.tag{font:700 16px Comfortaa,sans-serif;color:var(--soft);text-align:center;margin-top:6px}
+.side{background:linear-gradient(#173f63,#0d2238);border-radius:28px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.side svg{width:100%;max-width:340px;height:auto}
+.side p{margin:0;color:var(--soft);text-align:center;font-size:15px}
+.menu{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.menu button{font:700 15px Comfortaa,sans-serif;background:#1d4a73;color:var(--ink);border:2px solid transparent;border-radius:14px;padding:8px 14px;min-height:44px;cursor:pointer}
+.menu button.on{border-color:var(--gold)}
+.menu button.won::after{content:" ★";color:var(--gold)}
+.start{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;flex:1}
+.start .big{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0;text-wrap:balance}
+.cert{background:#fff8e6;color:#3a2600;border-radius:22px;padding:22px;text-align:center;border:6px double var(--red);width:min(100%,540px)}
+.cert h3{font:700 clamp(24px,3.5vw,32px)/1.1 Comfortaa,sans-serif;margin:6px 0;color:var(--red)}
+.cert input{font:700 24px Comfortaa,sans-serif;text-align:center;border:0;border-bottom:3px solid #c9a24a;background:transparent;color:#3a2600;width:100%;padding:6px}
+.cert input:focus{outline:none;border-color:var(--red)}
+.notes{margin-top:26px;background:#0b2135;border-radius:22px;padding:clamp(16px,3vw,28px)}
+.notes h2{font-size:24px;margin:0 0 8px}
+.notes summary{cursor:pointer;font:700 18px Comfortaa,sans-serif;min-height:44px;display:flex;align-items:center}
+.notes ul{padding-inline-start:1.3em;max-width:75ch}
+.notes li{margin:4px 0;color:var(--soft)}
+.notes b{color:var(--ink)}
+.pend{position:absolute;top:-34px;left:50%;transform:translateX(-30%);font:700 54px Comfortaa,sans-serif;color:var(--gold);animation:fall .4s;pointer-events:none}
+.ballL{position:relative}
+.ballL .pend{top:-6px;font-size:80px}
+@keyframes fall{from{transform:translate(-30%,-30px);opacity:0}}
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:5}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<script type='text/javascript' nonce='qI/CeKTu3qm91RTlTvrujw==' src='https://df5cc7bf-9cc4-4695-a373-98334276a5f6.frame.claudeusercontent.com/6Uh1AoD2NhvHsgw9d91AhfrkQsZyMWHA_l0HFKzEDlfGN4jjXEpGN3Fa-2ij4nVgKag6V-qKr2BGnjVKJno4HfrnylmvmHfcj7l8do9vQOV5qFvGH6CpMVuA_IrZvNxfFAysSC7OePOp32Me3lpfpJg4ZE4wRUWQ94BOK3aw0tDzv4eLU3i6HCdCH1wZNvxQcqWuGC_Tb3aE3dq_yC_340JYOVUfHKURhJw8kgkvtxffgzqzuIljOnTak1UFIaJ45gQ5r8FKhW4ZVqSPAM7vQqBXtjCEcMKgVZTw6g-dRWQLtfXIQxbEfpIpbzlUOYBDqnYXenwinQnjG0CjACdEgvKHqt5jm8-G3cQr6UXHXD5mcbrlgjonUmJJqsPGDCNaN2WbKSGaHIp99qVgg6vpY_4uuptZwTIrHi1T9Lzr8uFMQzyKCCZNFGeUlkMfT4RGca0BHfuJ4mP61l8SZS6Ef1vcMUJkdtiaEhWpvDC7moDOc-S_SjYZ1HrHoHpaVWv-pFUONKXUL_F5YwyZjJW_7kQkiXbnVUQ87l0eItvtpYH9q6eAnV6maTHUzEM7lInxVjEUVgTpVhUNFVgdPfBWfNZMy1bb904S-CPHONY_1pbLSQwrB-7lPGN-5_6HzOdyI1wwhC9Ds_2lHdvubmRcHVnVFGpQeGpQ4Fe_HT57vu7wfge-_H-wN1lnexBKhHczVFI7mQvVckFd5-EARnSS3g'></script></head>
+<body>
+<canvas id="snow"></canvas>
+<canvas id="fx"></canvas>
+<div class="wrap">
+  <header>
+    <h1><span class="lvl">Επίπεδο 3 · Ο τόνος</span>Ο τόνος πέφτει σαν νιφάδα!</h1>
+    <div class="stars" id="stars" aria-label="Αστέρια"></div>
+  </header>
+
+  <div class="main">
+    <section class="stage" id="stage" tabindex="0" aria-live="polite"></section>
+    <aside class="side">
+      <svg viewBox="0 0 300 360" aria-label="Το δέντρο μας">
+        <polygon id="topstar" points="150,8 160,34 188,34 166,50 174,76 150,60 126,76 134,50 112,34 140,34" fill="#3d5a78"/>
+        <polygon points="150,48 70,150 230,150" fill="#1f7a4d"/>
+        <polygon points="150,48 150,150 230,150" fill="#18663f"/>
+        <polygon points="150,100 50,225 250,225" fill="#1f7a4d"/>
+        <polygon points="150,100 150,225 250,225" fill="#18663f"/>
+        <polygon points="150,165 30,305 270,305" fill="#1f7a4d"/>
+        <polygon points="150,165 150,305 270,305" fill="#18663f"/>
+        <rect x="132" y="305" width="36" height="34" fill="#7a4a2a"/>
+        <rect x="150" y="305" width="18" height="34" fill="#653b20"/>
+        <g id="orns"></g>
+      </svg>
+      <p id="treeTxt"></p>
+      <div class="capsbar"><span class="lamp" id="lamp"></span><span id="lampTxt">Caps Lock: ;</span></div>
+    </aside>
+  </div>
+
+  <nav class="menu" id="menu" aria-label="Αποστολές"></nav>
+
+  <section class="notes">
+    <details>
+      <summary>Για τον/την εκπαιδευτικό</summary>
+      <h2>Πώς δουλεύει</h2>
+      <ul>
+        <li><b>Στόχος:</b> ο τόνος στα πεζά φωνήεντα (ά, έ, ή, ί, ό, ύ, ώ) με το πλήκτρο <b>;</b> (δεξιά από το Λ) και στο τέλος κεφαλαίο με τόνο (Ά).</li>
+        <li><b>Η σειρά μετράει:</b> πρώτα πατάμε τον τόνο και μετά το φωνήεν. Όταν πατηθεί ο τόνος, μια χρυσή «νιφάδα-τόνος» εμφανίζεται πάνω από το γράμμα και περιμένει.</li>
+        <li><b>Αποστολές:</b> 1) γνωριμία με τον τόνο, 2) βάλε τον τόνο που λείπει (δ_ρο), 3) ολόκληρες λέξεις με τόνο, 4) ονόματα (Άγγελος, Μανώλης), 5) η κάρτα «Καλά Χριστούγεννα», που ανακεφαλαιώνει και τα τρία επίπεδα.</li>
+        <li><b>Έξυπνη βοήθεια:</b> αν λείπει ο τόνος, αν μπει τόνος εκεί που δεν χρειάζεται ή αν βγει λάθος μέγεθος γράμματος (Shift/Caps Lock), το παιχνίδι λέει με φωνή τι να κάνει.</li>
+        <li><b>Πληκτρολόγιο:</b> καλύτερα να είναι ενεργά τα <b>ελληνικά</b>, για να φαίνεται ο τόνος και στα πλήκτρα. Το παιχνίδι αναγνωρίζει τον τόνο και με αγγλικό πληκτρολόγιο ενεργό.</li>
+      </ul>
+    </details>
+  </section>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const stage=$('#stage'),starsEl=$('#stars'),orns=$('#orns'),menu=$('#menu');
+let level=-1,won=[false,false,false,false,false],busy=false,started=false,audio=null,caps=null,shiftDown=false,pend=false;
+
+/* ---------- ήχος & φωνή ---------- */
+function ac(){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume()}catch(e){}return audio}
+function tone(f,t0,d,type='triangle',v=.18){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,a.currentTime+t0);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t0+d);o.connect(g).connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d+.05)}
+const good=()=>{tone(880,0,.12);tone(1320,.08,.18)};
+const bad=()=>tone(220,0,.25,'sine',.12);
+const sparkle=()=>{tone(1568,0,.1,'sine',.12);tone(2093,.07,.15,'sine',.1)};
+function jingle(){const E=659,G=784,C=523,D=587;[[E,0],[E,.22],[E,.44],[E,.8],[E,1.02],[E,1.24],[E,1.6],[G,1.82],[C,2.04],[D,2.3],[E,2.56]].forEach(([f,t])=>tone(f,t,.3,'triangle',.16))}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='el-GR';u.rate=.88;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith('el'));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+
+/* ---------- γράμματα ---------- */
+const CODE={KeyA:'Α',KeyB:'Β',KeyG:'Γ',KeyD:'Δ',KeyE:'Ε',KeyZ:'Ζ',KeyH:'Η',KeyU:'Θ',KeyI:'Ι',KeyK:'Κ',KeyL:'Λ',KeyM:'Μ',KeyN:'Ν',KeyJ:'Ξ',KeyO:'Ο',KeyP:'Π',KeyR:'Ρ',KeyS:'Σ',KeyT:'Τ',KeyY:'Υ',KeyF:'Φ',KeyX:'Χ',KeyC:'Ψ',KeyV:'Ω'};
+const NAMES={Α:'άλφα',Β:'βήτα',Γ:'γάμμα',Δ:'δέλτα',Ε:'έψιλον',Ζ:'ζήτα',Η:'ήτα',Θ:'θήτα',Ι:'γιώτα',Κ:'κάπα',Λ:'λάμδα',Μ:'μι',Ν:'νι',Ξ:'ξι',Ο:'όμικρον',Π:'πι',Ρ:'ρο',Σ:'σίγμα',Τ:'ταυ',Υ:'ύψιλον',Φ:'φι',Χ:'χι',Ψ:'ψι',Ω:'ωμέγα'};
+const base=c=>c.normalize('NFD').replace(/[̀-ͯ]/g,'').normalize('NFC');
+const hasAcc=c=>c!==base(c);
+const isUp=c=>c!==c.toLowerCase();
+const upL=c=>{const b=base(c);return b==='ς'?'Σ':b.toUpperCase()};
+/* τι έβγαλε το παιδί; → {L,up,acc} ή {sp:true} ή null */
+function produced(e){
+  if(e.code==='Space')return {sp:true};
+  if(e.key&&/^[Ͱ-Ͽ]$/.test(e.key)&&e.key!=='΄'){const k=e.key,b=base(k);return {L:b==='ς'?'Σ':b.toUpperCase(),up:isUp(b),acc:hasAcc(k)||pend}}
+  if(e.code==='KeyW')return {L:'Σ',up:false,acc:pend};
+  const L=CODE[e.code];if(!L)return null;
+  return {L,up:e.getModifierState('CapsLock')!==e.shiftKey,acc:pend};
+}
+/* → 'ok' | {hint} | false */
+function check(e,t){
+  const p=produced(e);if(!p)return false;
+  if(t===' ')return p.sp?'ok':false;
+  if(p.sp||p.L!==upL(t))return false;
+  const wantAcc=hasAcc(t),wantUp=isUp(base(t));
+  if(p.acc!==wantAcc)return {hint:wantAcc?'Ξέχασες τον τόνο! Πάτα πρώτα τον τόνο και μετά το γράμμα.':'Αυτό το γράμμα δεν θέλει τόνο. Πάτα μόνο το γράμμα.'};
+  if(p.up!==wantUp)return {hint:wantUp?(caps?'Το Caps Lock είναι αναμμένο, άφησε το Shift!':'Βγήκε μικρό! Κράτα πατημένο το Shift.'):(caps?'Βγήκε κεφαλαίο! Σβήσε το Caps Lock.':'Βγήκε κεφαλαίο! Άφησε το Shift.')};
+  return 'ok';
+}
+const lname=t=>{if(t===' ')return 'το διάστημα';const U=upL(t);return (isUp(base(t))?'κεφαλαίο ':'')+(NAMES[U]||U)+(hasAcc(t)?' με τόνο':'')};
+
+/* ---------- σχέδια ---------- */
+const ball=c=>`<svg viewBox="0 0 60 60"><rect x="25" y="4" width="10" height="8" rx="2" fill="#c9a24a"/><circle cx="30" cy="35" r="22" fill="${c}"/><circle cx="22" cy="27" r="6" fill="#fff" opacity=".45"/><path d="M10 38q20 8 40 0" stroke="#fff" stroke-width="3" fill="none" opacity=".5"/></svg>`;
+const starSvg=on=>`<svg viewBox="0 0 40 40"><polygon points="20,2 25,15 39,15 28,24 32,38 20,30 8,38 12,24 1,15 15,15" fill="${on?'#ffc93c':'#2b4c6e'}"/></svg>`;
+const strip=s=>s.replace(/<\/?svg[^>]*>/g,'');
+const ORN=[['#e63946',95,140],['#ffc93c',190,190],['#4cc9f0',110,250],['#f28cd0',205,275],['#ffffff',150,205]];
+const BC=['#e63946','#1f9d6b','#3a86d4','#c2449b','#d98a1a','#7a5cd6','#2a9d8f'];
+const P=()=>pend?'<i class="pend">΄</i>':'';
+
+/* μικρό πληκτρολόγιο: Shift, Λ, τόνος, γράμμα */
+function kb(o={}){
+  let h='';
+  if(o.shift||shiftDown)h+=`<div class="key${shiftDown?' down':' hot'}" style="min-width:110px">⇧ Shift</div>`;
+  h+=`<div class="key dim" style="opacity:.5">Λ</div>`;
+  h+=`<div class="key${pend?' down':o.tonos?' hot':''}" style="min-width:64px;line-height:1">΄ ;</div>`;
+  if(o.letter)h+=`<div class="key${o.tonos&&!pend?'':' hot'}">${o.letter}</div>`;
+  if(o.space)h+=`<div class="key hot" style="min-width:200px">διάστημα</div>`;
+  return h;
+}
+function kbFor(t){if(!t)return kb();if(t===' ')return kb({space:1});return kb({letter:upL(t),tonos:hasAcc(t),shift:isUp(base(t))&&!caps})}
+function render(){
+  starsEl.innerHTML=won.map(starSvg).join('');
+  orns.innerHTML=ORN.map(([c,x,y],i)=>won[i]?`<g transform="translate(${x-22},${y-22}) scale(.75)">${strip(ball(c))}</g>`:'').join('');
+  const all=won.every(Boolean);
+  $('#topstar').setAttribute('fill',all?'#ffc93c':'#3d5a78');
+  $('#treeTxt').textContent=all?'Το δέντρο έλαμψε! Μπράβο σου!':`Μπάλες στο δέντρο: ${won.filter(Boolean).length} από 5`;
+  menu.innerHTML=['Αρχή',...LEVELS.map((l,i)=>`${i+1}. ${l.short}`)].map((t,i)=>`<button data-i="${i-1}" class="${i-1===level?'on':''} ${i>0&&won[i-1]?'won':''}">${t}</button>`).join('')+`<button data-reset="1">Από την αρχή</button>`;
+}
+function lampUpd(){$('#lamp').className='lamp'+(caps?' on':'');$('#lampTxt').textContent='Caps Lock: '+(caps===null?'πάτα ένα πλήκτρο':caps?'ΑΝΑΜΜΕΝΟ':'σβηστό')}
+
+/* γενική αποστολή: items = λέξεις, given = θέσεις που είναι ήδη γραμμένες */
+function M(o){return Object.assign({
+  init(){this.w=0;this.i=0;this.skip()},
+  skip(){while(this.w<this.items.length){const w=this.items[this.w];while(this.i<w.length&&this.given&&!hasAcc(w[this.i]))this.i++;if(this.i<w.length)return;this.w++;this.i=0}},
+  cur(){return this.items[Math.min(this.w,this.items.length-1)]},
+  tgt(){return this.w>=this.items.length?null:this.cur()[this.i]},
+  hint(){const t=this.tgt();return t?`Γράψε ${lname(t)}.`:''},
+  kbd(){return kbFor(this.tgt())},
+  key(e){const t=this.tgt();if(!t)return false;const r=check(e,t);if(r!=='ok')return r;
+    this.i++;const w=this.cur();if(this.given)this.skip();else if(this.i>=w.length){this.w++;this.i=0}
+    if(this.w>=this.items.length)return 'done';return this.i===0||this.cur()!==w?'word':true},
+  scene(){const w=this.cur(),fin=this.w>=this.items.length;return `<div class="word">${[...w].map((ch,j)=>{
+      const st=fin?'done':j<this.i||(this.given&&!hasAcc(ch))?'done':j===this.i?'next':'';
+      const show=st==='done'||!this.given?ch:base(ch);
+      return ch===' '?`<span class="sp ${st}"></span>`:`<span class="${st}">${show}${st==='next'?P():''}</span>`}).join('')}</div>${this.tag?`<div class="tag">${this.tag}</div>`:''}`}
+},o)}
+
+const LEVELS=[
+ M({short:'Ο τόνος',title:'Ρίξε τον τόνο σαν νιφάδα! Πάτα πρώτα τον τόνο ; και μετά το γράμμα.',
+  say:'Ο τόνος είναι το πλήκτρο δεξιά από το λάμδα. Πάτα πρώτα τον τόνο. Θα δεις μια χρυσή νιφάδα να περιμένει. Μετά πάτα το γράμμα!',
+  items:['ά','έ','ό','ί','ή'],
+  scene(){const t=this.cur(),fin=this.w>=this.items.length,c=BC[this.w%7];return `<div class="pair"><div><div class="ballL" style="background:${c}">${base(t)}</div><div class="tag">χωρίς τόνο</div></div><div class="arrow">→</div><div><div class="ballL ${fin?'':'q'}" style="background:${c}">${fin?t:base(t)}${fin?'':P()}</div><div class="tag">με τόνο</div></div></div>`}}),
+ M({short:'Βάλε τον τόνο',given:true,title:'Λείπει ο τόνος! Βάλε τον στο κίτρινο γράμμα.',
+  say:'Στις λέξεις αυτές λείπει ο τόνος. Βάλε τον στο κίτρινο γράμμα: πρώτα τον τόνο, μετά το γράμμα.',
+  items:['δώρο','μπάλα','χιόνι','φάτνη','αστέρι'],
+  hint(){const t=this.tgt();return t?`Η λέξη είναι ${this.cur()}. Γράψε ${lname(t)}.`:''}}),
+ M({short:'Λέξεις',title:'Γράψε όλη τη λέξη. Μην ξεχάσεις τον τόνο!',
+  say:'Γράψε όλη τη λέξη, γράμμα γράμμα. Όταν δεις τη χρυσή νιφάδα, βάλε τόνο!',
+  items:['δέντρο','χιόνι','καμπάνα'],
+  hint(){const t=this.tgt();return t?`Γράψε ${lname(t)}.`:''}}),
+ M({short:'Ονόματα',title:'Ποιοι γιορτάζουν; Κεφαλαίο πρώτο γράμμα και τόνος!',
+  say:'Γράψε τα ονόματα. Το Άγγελος ξεκινάει με κεφαλαίο άλφα με τόνο: πάτα πρώτα τον τόνο, και μετά κράτα το Σιφτ και πάτα το άλφα.',
+  items:['Άγγελος','Μανώλης']}),
+ M({short:'Κάρτα',title:'Γράψε την κάρτα σου: Καλά Χριστούγεννα!',
+  say:'Γράψε την κάρτα σου! Κεφαλαίο το πρώτο γράμμα κάθε λέξης, με το Σιφτ. Μην ξεχάσεις τους τόνους και το διάστημα ανάμεσα στις λέξεις!',
+  items:['Καλά Χριστούγεννα']})
+];
+const PRAISE=['Μπράβο!','Τέλεια!','Σούπερ!','Ωραία!','Πολύ καλά!'];
+
+function hintSay(first){const L=LEVELS[level];if(!L)return;say((first?L.say+' ':'')+L.hint())}
+
+function showStart(){
+  level=-1;busy=false;pend=false;
+  stage.innerHTML=`<div class="start"><div class="pair"><div class="ballL" style="background:#e63946">α</div><div class="arrow">→</div><div class="ballL" style="background:#1f9d6b">ά</div></div><p class="big">Ο τόνος πέφτει σαν νιφάδα πάνω στο γράμμα!</p><p style="color:var(--soft);margin:0;max-width:46ch">Μάθε το πλήκτρο του τόνου, γράψε χριστουγεννιάτικες λέξεις και στόλισε το δέντρο.</p><button class="btn" id="go">Ξεκινάμε!</button></div>`;
+  $('#go').onclick=()=>{started=true;ac();go(won.indexOf(false)<0?0:won.indexOf(false))};
+  render();
+}
+function go(i){
+  level=i;busy=false;pend=false;const L=LEVELS[i];L.init();
+  stage.innerHTML=`<div class="instr"><h2>${i+1}. ${L.title}</h2><button class="btn ghost sm" id="again">Άκου ξανά</button></div>
+   <div class="scene" id="scene">${L.scene()}</div>
+   <div class="msg" id="msg"></div>
+   <div class="kbd" id="kbd">${L.kbd()}</div>`;
+  $('#again').onclick=()=>{hintSay(true);stage.focus()};
+  stage.focus();render();hintSay(true);
+}
+function refresh(){if(level<0||busy)return;const L=LEVELS[level];const s=$('#scene'),k=$('#kbd');if(s)s.innerHTML=L.scene();if(k)k.innerHTML=L.kbd()}
+function msg(t,c){const m=$('#msg');if(m){m.textContent=t;m.className='msg '+c}}
+
+function finish(){
+  busy=true;won[level]=true;jingle();confetti(90);render();
+  const all=won.every(Boolean),next=won.indexOf(false);
+  setTimeout(()=>{
+    if(all){cert();return}
+    stage.innerHTML=`<div class="start"><svg viewBox="0 0 60 60" style="width:130px">${strip(ball(ORN[level][0]))}</svg><p class="big">Μπράβο! Κέρδισες ένα αστέρι και μια μπάλα για το δέντρο!</p><button class="btn" id="nx">Επόμενη αποστολή →</button><p style="color:var(--soft);margin:0">ή πάτα Enter</p></div>`;
+    say('Μπράβο! Κέρδισες ένα αστέρι και μια μπάλα για το δέντρο!');
+    $('#nx').onclick=()=>go(next);
+    setTimeout(()=>{busy='next'},900);
+    stage.focus();
+  },1100);
+}
+function cert(){
+  busy=true;confetti(220);
+  stage.innerHTML=`<div class="start"><div class="cert"><svg viewBox="0 0 40 40" style="width:56px">${strip(starSvg(1))}</svg><div>Δίπλωμα · Επίπεδο 3</div><h3>Ξωτικό του Τόνου</h3><input id="nm" aria-label="Το όνομά σου" placeholder="Γράψε το όνομά σου" autocomplete="off"><p style="margin:10px 0 0">Ξέρω να βάζω τόνο με το πληκτρολόγιο!<br>Καλά Χριστούγεννα!</p></div><button class="btn ghost" id="rs">Παίξε ξανά</button></div>`;
+  say('Συγχαρητήρια! Τώρα ξέρεις να βάζεις τόνο! Γράψε το όνομά σου στο δίπλωμα, με κεφαλαίο και με τόνο! Καλά Χριστούγεννα!');
+  $('#rs').onclick=()=>{won=won.map(()=>false);showStart()};
+}
+
+function syncMods(e){try{const c=e.getModifierState('CapsLock');if(c!==caps){caps=c;lampUpd();return true}}catch(_){}return false}
+document.addEventListener('keyup',e=>{let ch=syncMods(e);if(e.key==='Shift'){shiftDown=false;ch=true}if(ch)refresh()});
+document.addEventListener('keydown',e=>{
+  if(e.target&&e.target.tagName==='INPUT')return;
+  let ch=syncMods(e);
+  if(e.key==='Shift'&&!shiftDown){shiftDown=true;ch=true}
+  if(!started||level<0){if(ch)refresh();return}
+  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
+  if(e.repeat)return;
+  if(busy==='next'){if(e.code==='Enter'||e.code==='NumpadEnter'){e.preventDefault();go(won.indexOf(false))}return}
+  if(busy)return;
+  if(['Shift','Control','Alt','Meta','Tab','AltGraph','CapsLock'].includes(e.key)||e.code==='CapsLock'){refresh();return}
+  e.preventDefault();
+  /* πλήκτρο τόνου: η νιφάδα περιμένει το γράμμα */
+  if(e.code==='Semicolon'&&!e.shiftKey){pend=true;sparkle();refresh();msg('Ο τόνος περιμένει! Τώρα πάτα το γράμμα.','good');return}
+  handle(e);
+});
+function handle(e){
+  const L=LEVELS[level];const r=L.key(e);
+  const isLetter=!!produced(e);
+  if(isLetter||r)pend=false;
+  if(r==='done'){refresh();msg(PRAISE[Math.floor(Math.random()*5)],'good');good();finish();return}
+  if(r&&r.hint){bad();refresh();msg(r.hint,'try');say(r.hint);shake();return}
+  if(r){good();refresh();msg(PRAISE[Math.floor(Math.random()*5)],'good');if(r==='word')say('Μπράβο! Πάμε στο επόμενο.');setTimeout(()=>hintSay(false),r==='word'?1400:350);return}
+  bad();refresh();msg('Δοκίμασε ξανά! Κοίτα τα κίτρινα πλήκτρα.','try');shake();
+}
+function shake(){const s=$('#scene');if(!s)return;s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake')}
+
+menu.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.reset){won=won.map(()=>false);showStart();return}
+  const i=+b.dataset.i;started=true;ac();if(i<0)showStart();else go(i)});
+
+/* ---------- χιόνι & κομφετί ---------- */
+const sn=$('#snow'),sx=sn.getContext('2d'),fx=$('#fx'),fc=fx.getContext('2d');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let flakes=[],parts=[];
+function size(){sn.width=fx.width=innerWidth;sn.height=fx.height=innerHeight;flakes=Array.from({length:Math.min(120,innerWidth/10)},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1+Math.random()*3,s:.3+Math.random()*.8}))}
+function confetti(n){if(reduce)return;const cs=['#e63946','#ffc93c','#4cc9f0','#5ad08a','#fff','#f28cd0'];for(let i=0;i<n;i++)parts.push({x:innerWidth/2,y:innerHeight/2.5,vx:(Math.random()-.5)*14,vy:-Math.random()*12-3,c:cs[i%6],a:Math.random()*6,l:120})}
+function loop(){
+  sx.clearRect(0,0,sn.width,sn.height);sx.fillStyle='rgba(255,255,255,.75)';
+  for(const f of flakes){if(!reduce){f.y+=f.s;f.x+=Math.sin(f.y/40)*.3;if(f.y>sn.height){f.y=-5;f.x=Math.random()*sn.width}}sx.beginPath();sx.arc(f.x,f.y,f.r,0,7);sx.fill()}
+  fc.clearRect(0,0,fx.width,fx.height);
+  parts=parts.filter(p=>p.l-->0);for(const p of parts){p.vy+=.3;p.x+=p.vx;p.y+=p.vy;p.a+=.2;fc.save();fc.translate(p.x,p.y);fc.rotate(p.a);fc.fillStyle=p.c;fc.fillRect(-5,-3,10,6);fc.restore()}
+  requestAnimationFrame(loop);
+}
+addEventListener('resize',size);size();loop();
+lampUpd();showStart();
+}
+</script>
+</body>
+</html>
