@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Φτιάξε το avatar σου</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&family=Manrope:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: the figure stays pinned on one side like a toy on a shelf; the parts bin scrolls beside it. */
+:root{
+  --bg:#EEF2F6; --panel:#FFFFFF; --tile:#F3F6FA; --ink:#1D2530; --muted:#5C6877;
+  --line:#D5DCE5; --accent:#2F6FE4; --accent-ink:#FFFFFF;
+  --display:"Comfortaa","Trebuchet MS",system-ui,sans-serif;
+  --body:"Manrope","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#141A22; --panel:#1D2530; --tile:#263140; --ink:#EDF1F6; --muted:#9AA7B6;
+    --line:#344152; --accent:#7DAEFF; --accent-ink:#0E141B; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141A22; --panel:#1D2530; --tile:#263140; --ink:#EDF1F6; --muted:#9AA7B6;
+  --line:#344152; --accent:#7DAEFF; --accent-ink:#0E141B; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.4}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.app{max-width:1120px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:20px;
+  grid-template-columns:minmax(260px,380px) minmax(0,1fr);align-items:start}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
+h1{font-family:var(--display);font-weight:600;font-size:2.1rem;color:var(--accent);margin:0;text-wrap:balance}
+header p{margin:0;color:var(--muted)}
+
+.stage{position:sticky;top:12px;background:var(--panel);border:1px solid var(--line);border-radius:20px;
+  padding:16px;display:flex;flex-direction:column;gap:12px}
+#avatar{display:block;width:100%;height:auto;max-height:56vh}
+.kind{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.kindbtn{border:3px solid var(--line);background:var(--tile);border-radius:16px;padding:10px;cursor:pointer;
+  font-family:var(--display);font-weight:600;font-size:1.3rem;color:var(--muted)}
+.kindbtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.about{display:flex;flex-direction:column;gap:16px;margin-top:16px;max-width:560px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-family:var(--display);font-weight:600;font-size:1.2rem}
+.field textarea{font:inherit;color:inherit;background:var(--tile);border:2px solid var(--line);border-radius:14px;padding:10px 12px;width:100%;resize:vertical}
+.hint{margin:0;color:var(--muted);font-size:.9rem}
+.namerow{display:flex;flex-direction:column;gap:4px}
+.namerow label{font-size:.85rem;color:var(--muted);font-weight:700}
+.namerow input{background:var(--tile);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:2px solid var(--line);background:var(--tile);border-radius:14px;padding:10px 14px;font-weight:700;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+#status{min-height:1.3em;margin:0;font-size:.85rem;color:var(--muted)}
+
+.bin{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:12px 16px 20px;min-width:0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}
+.tab{border:0;background:transparent;border-radius:999px;padding:9px 18px;font-family:var(--display);font-weight:600;
+  font-size:1.15rem;cursor:pointer;color:var(--muted)}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--panel)}
+fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
+legend{font-family:var(--display);font-weight:600;font-size:1.2rem;padding:0;margin-bottom:8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.tile{background:var(--tile);border:2px solid transparent;border-radius:16px;padding:8px 4px 7px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.9rem;font-weight:700;color:var(--muted)}
+.tile svg{width:100%;height:78px;display:block}
+.tile:hover{border-color:var(--line)}
+.tile{border-width:3px}
+.tile[aria-pressed="true"]{border-color:var(--accent);color:var(--ink)}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.sw{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--panel),0 0 0 5px var(--accent)}
+
+@media (max-width:760px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .stage{top:0;border-radius:0 0 20px 20px;margin:0 -16px;border-left:0;border-right:0;z-index:2;
+    flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 16px}
+  #avatar{width:auto;height:30vh;max-height:240px;flex:0 0 auto;margin:0 auto}
+  .side{flex:1 1 180px;display:flex;flex-direction:column;gap:8px;min-width:0}
+}
+.side{display:flex;flex-direction:column;gap:12px}
+@media (prefers-reduced-motion:no-preference){.tile,.btn,.sw{transition:border-color .12s}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Φτιάξε το avatar σου</h1>
+    <p>Διάλεξε κορίτσι ή αγόρι και μετά άλλαξε ό,τι θέλεις!</p>
+  </header>
+
+  <section class="stage" aria-label="Το avatar σου">
+    <div class="kind" id="kind" role="group" aria-label="Κορίτσι ή αγόρι">
+      <button type="button" class="kindbtn" data-kind="girl" aria-pressed="true">Κορίτσι</button>
+      <button type="button" class="kindbtn" data-kind="boy" aria-pressed="false">Αγόρι</button>
+    </div>
+    <svg id="avatar" viewBox="0 0 400 520" role="img" aria-label="Η φιγούρα σου"></svg>
+    <div class="side">
+      <div class="namerow">
+        <label for="figname">Όνομα</label>
+        <input id="figname" type="text" maxlength="24" placeholder="Πώς το λένε;" autocomplete="off">
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="btn-random" type="button">Έκπληξη!</button>
+        <button class="btn" id="btn-reset" type="button">Από την αρχή</button>
+        <button class="btn" id="btn-png" type="button" hidden>Αποθήκευση PNG</button>
+        <button class="btn" id="btn-jpg" type="button" hidden>Αποθήκευση JPG</button>
+      </div>
+      <p id="status" role="status"></p>
+    </div>
+  </section>
+
+  <section class="bin" aria-label="Κομμάτια">
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div id="panel" role="tabpanel"></div>
+  </section>
+</div>
+
+<script>
+/* ---------- palettes ---------- */
+var SKIN=[["Πορσελάνη","#FFE0C2"],["Ροδακινί","#F7C9A0"],["Άμμος","#E8AE80"],["Μέλι","#D08B5B"],["Κάστανο","#AE6B3F"],["Κακάο","#8A4F2B"],["Εσπρέσο","#5E3620"],["Μέντα","#B9E3C6"],["Λιλά","#C9C3F2"],["Γαλάζιο","#A9D8F5"]];
+var HAIRC=[["Μαύρο","#2B2118"],["Σκούρο καστανό","#5A3A22"],["Καστανό","#8C5A2E"],["Καραμέλα","#C98A3C"],["Ξανθό","#E9C46A"],["Κόκκινο","#B8432F"],["Άσπρο","#F2F0EA"],["Γκρι","#8E8E93"],["Ροζ","#E85D9A"],["Μπλε","#3A86FF"],["Πράσινο","#2BB673"],["Μοβ","#7B4BD6"]];
+var CLOTH=[["Κόκκινο","#E63946"],["Πορτοκαλί","#F4772E"],["Κίτρινο","#F6C02C"],["Πράσινο","#3DAA5C"],["Πετρόλ","#1FA6A0"],["Μπλε","#2F7DE1"],["Λουλακί","#5B4BD6"],["Ροζ","#D94F9A"],["Άσπρο","#F5F3EE"],["Γκρι","#8B95A1"],["Ανθρακί","#2E3440"],["Καφέ","#7A4E2D"]];
+var EYEC=[["Καστανά","#6B4226"],["Μελί","#9A7B3A"],["Πράσινα","#3E9B5F"],["Μπλε","#3B82C4"],["Γκρι","#7B8794"],["Βιολετί","#8A5BD6"]];
+var BGC=[["Βερικοκί","#FFD9A0"],["Μέντα","#BFE6D4"],["Γαλάζιο","#BFD9F6"],["Ροζ","#F6C6D6"],["Λεβάντα","#D9CCF5"],["Λεμονί","#FFF1B8"],["Συννεφί","#E8EBEF"],["Νύχτα","#2E3440"]];
+
+var PRESETS={
+  girl:{hair:"pigtails",hairColor:"#8C5A2E",eyes:"lashes",cheeks:"blush",beard:"none",top:"heart",topColor:"#5B4BD6",accent:"#F6C02C",bottom:"skirt",legColor:"#D94F9A",shoeColor:"#F5F3EE"},
+  boy:{hair:"short",hairColor:"#5A3A22",eyes:"round",cheeks:"freckles",beard:"none",top:"hoodie",topColor:"#2F7DE1",accent:"#F6C02C",bottom:"shorts",legColor:"#2E3440",shoeColor:"#E63946"}
+};
+var DEFAULTS={kind:"girl",bottom:"skirt",skin:"#F7C9A0",hair:"side",hairColor:"#5A3A22",hat:"none",hatColor:"#E63946",
+  eyes:"round",eyeColor:"#3B82C4",brows:"arched",mouth:"smile",cheeks:"none",glasses:"none",beard:"none",
+  top:"hoodie",topColor:"#2F7DE1",accent:"#F6C02C",legColor:"#2E3440",shoeColor:"#F5F3EE",
+  pose:"wave",item:"none",bgShape:"card",bg:"#BFE6D4"};
+Object.assign(DEFAULTS,PRESETS.girl);
+
+/* ---------- drawing ---------- */
+function sh(hex,f){
+  var n=parseInt(hex.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255;
+  var m=function(v){return Math.round(v*(1-f))};
+  return "rgb("+m(r)+","+m(g)+","+m(b)+")";
+}
+function st(c,w){return 'fill="'+c+'" stroke="'+sh(c,.32)+'" stroke-width="'+(w||4)+'" stroke-linejoin="round" stroke-linecap="round"'}
+var INK="#2A2420";
+function line(d,c,w){return '<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>'}
+function star(cx,cy,R,r){
+  var p=[];for(var i=0;i<10;i++){var a=-Math.PI/2+i*Math.PI/5,q=i%2?r:R;p.push((cx+q*Math.cos(a)).toFixed(1)+","+(cy+q*Math.sin(a)).toFixed(1))}
+  return p.join(" ");
+}
+var TOPCAP="M114,150 V114 Q114,74 156,74 H244 Q286,74 286,114 V150 H272 V134 Q200,112 128,134 V150 Z";
+var FRINGE="M116,142 V114 Q116,76 156,76 H244 Q284,76 284,114 V142 Q200,104 116,142 Z";
+
+var HAIR_BACK={
+  bob:function(c){return '<rect x="104" y="80" width="192" height="158" rx="46" '+st(c)+'/>'},
+  long:function(c){return '<rect x="102" y="80" width="196" height="232" rx="46" '+st(c)+'/>'},
+  ponytail:function(c){return '<ellipse cx="298" cy="176" rx="22" ry="54" transform="rotate(-14 298 176)" '+st(c)+'/>'},
+  bun:function(c){return '<circle cx="200" cy="64" r="28" '+st(c)+'/>'},
+  pigtails:function(c){return '<circle cx="100" cy="178" r="26" '+st(c)+'/><circle cx="300" cy="178" r="26" '+st(c)+'/>'},
+  afro:function(c){return '<circle cx="200" cy="128" r="100" '+st(c)+'/>'}
+};
+var HAIR_FRONT={
+  none:function(){return ""},
+  buzz:function(c){return '<path d="M118,128 V114 Q118,80 156,80 H244 Q282,80 282,114 V128 Q200,114 118,128 Z" '+st(c)+'/>'},
+  short:function(c){return '<path d="'+TOPCAP+'" '+st(c)+'/>'},
+  side:function(c){return '<path d="M114,156 V114 Q114,72 156,72 H244 Q286,72 286,114 V156 H272 V136 Q226,134 186,106 Q164,130 128,138 V156 Z" '+st(c)+'/>'},
+  spiky:function(c){return '<path d="M114,146 L108,98 L134,112 L142,62 L170,98 L194,50 L216,98 L244,58 L256,108 L292,92 L286,146 L272,146 L272,132 Q200,112 128,132 L128,146 Z" '+st(c)+'/>'},
+  mohawk:function(c){return '<path d="M180,122 V70 Q180,44 200,44 Q220,44 220,70 V122 Z" '+st(c)+'/>'},
+  curly:function(c){
+    return [[116,146,18],[284,146,18],[128,112,24],[272,112,24],[158,90,24],[242,90,24],[200,82,26]].map(function(p){
+      return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+p[2]+'" '+st(c)+'/>'}).join("");
+  },
+  bob:function(c){return '<path d="'+FRINGE+'" '+st(c)+'/>'},
+  long:function(c){return '<path d="'+FRINGE+'" '+st(c)+'/>'},
+  ponytail:function(c){return '<path d="'+TOPCAP+'" '+st(c)+'/>'},
+  bun:function(c){return '<path d="'+TOPCAP+'" '+st(c)+'/>'},
+  pigtails:function(c){return '<path d="'+FRINGE+'" '+st(c)+'/>'},
+  afro:function(c){return '<path d="'+FRINGE+'" '+st(c)+'/>'}
+};
+var COVERING={cap:1,beanie:1,wizard:1,hardhat:1};
+
+function hat(s){
+  var c=s.hatColor,o="";
+  switch(s.hat){
+    case "cap":
+      o+='<path d="M116,126 Q116,66 200,66 Q284,66 284,126 Z" '+st(c)+'/>';
+      o+='<rect x="116" y="112" width="206" height="18" rx="9" '+st(sh(c,.15).replace(/rgb\((\d+),(\d+),(\d+)\)/,function(_,r,g,b){return "#"+[r,g,b].map(function(v){return (+v).toString(16).padStart(2,"0")}).join("")}))+'/>';
+      o+='<circle cx="200" cy="68" r="6" '+st(c,3)+'/>';break;
+    case "beanie":
+      o+='<circle cx="200" cy="54" r="15" '+st("#F5F3EE")+'/>';
+      o+='<path d="M114,124 Q114,58 200,58 Q286,58 286,124 Z" '+st(c)+'/>';
+      o+='<rect x="108" y="108" width="184" height="26" rx="12" '+st(c)+'/>';
+      for(var x=128;x<=272;x+=24)o+=line("M"+x+",114 V128",sh(c,.32),3);
+      break;
+    case "crown":
+      o+='<path d="M128,106 L124,54 L160,82 L200,42 L240,82 L276,54 L272,106 Z" '+st("#F6C02C")+'/>';
+      o+='<circle cx="200" cy="86" r="8" '+st("#E63946",3)+'/><circle cx="160" cy="94" r="5" '+st("#2F7DE1",3)+'/><circle cx="240" cy="94" r="5" '+st("#3DAA5C",3)+'/>';break;
+    case "wizard":
+      o+='<ellipse cx="200" cy="104" rx="104" ry="16" '+st(c)+'/>';
+      o+='<path d="M138,104 L206,8 L262,104 Z" '+st(c)+'/>';
+      o+='<polygon points="'+star(190,72,12,5)+'" fill="#F6C02C"/><polygon points="'+star(222,50,7,3)+'" fill="#F6C02C"/><polygon points="'+star(226,86,6,2.6)+'" fill="#F6C02C"/>';break;
+    case "hardhat":
+      o+='<path d="M122,116 Q122,58 200,58 Q278,58 278,116 Z" '+st(c)+'/>';
+      o+='<rect x="190" y="54" width="20" height="60" rx="8" '+st(c)+'/>';
+      o+='<rect x="106" y="106" width="188" height="16" rx="8" '+st(c)+'/>';break;
+    case "party":
+      o+='<path d="M158,98 L200,20 L242,98 Z" '+st(c)+'/>';
+      o+='<circle cx="186" cy="78" r="5" fill="#F5F3EE"/><circle cx="212" cy="84" r="5" fill="#F5F3EE"/><circle cx="200" cy="56" r="4" fill="#F5F3EE"/>';
+      o+='<circle cx="200" cy="20" r="10" '+st("#F6C02C",3)+'/>';break;
+    case "headphones":
+      o+=line("M110,160 Q110,60 200,60 Q290,60 290,160",sh(c,.32),14)+line("M110,160 Q110,60 200,60 Q290,60 290,160",c,7);
+      o+='<rect x="94" y="136" width="30" height="56" rx="12" '+st(c)+'/><rect x="276" y="136" width="30" height="56" rx="12" '+st(c)+'/>';break;
+    case "bow":
+      o+='<path d="M232,88 L204,70 V106 Z" '+st(c)+'/><path d="M232,88 L260,70 V106 Z" '+st(c)+'/><circle cx="232" cy="88" r="8" '+st(c)+'/>';break;
+  }
+  return o;
+}
+
+function eye(kind,x,y,col,right){
+  if(kind==="wink"){ if(right) return line("M"+(x-12)+","+(y+2)+" Q"+x+","+(y-10)+" "+(x+12)+","+(y+2),INK,5); kind="round"; }
+  switch(kind){
+    case "dot": return '<circle cx="'+x+'" cy="'+y+'" r="8" fill="'+INK+'"/>';
+    case "round": return '<circle cx="'+x+'" cy="'+y+'" r="14" fill="#fff" stroke="'+INK+'" stroke-width="3"/><circle cx="'+x+'" cy="'+y+'" r="8" fill="'+col+'"/><circle cx="'+x+'" cy="'+y+'" r="4" fill="'+INK+'"/><circle cx="'+(x+4)+'" cy="'+(y-4)+'" r="2.5" fill="#fff"/>';
+    case "wide": return '<ellipse cx="'+x+'" cy="'+y+'" rx="12" ry="16" fill="#fff" stroke="'+INK+'" stroke-width="3"/><circle cx="'+x+'" cy="'+(y+2)+'" r="6" fill="'+col+'"/><circle cx="'+x+'" cy="'+(y+2)+'" r="3" fill="'+INK+'"/>';
+    case "sparkle": return '<circle cx="'+x+'" cy="'+y+'" r="12" fill="'+INK+'"/><circle cx="'+(x+4)+'" cy="'+(y-5)+'" r="4" fill="#fff"/><circle cx="'+(x-4)+'" cy="'+(y+4)+'" r="2" fill="#fff"/>';
+    case "happy": return line("M"+(x-12)+","+(y+4)+" Q"+x+","+(y-12)+" "+(x+12)+","+(y+4),INK,5);
+    case "sleepy": return line("M"+(x-12)+","+(y-2)+" Q"+x+","+(y+10)+" "+(x+12)+","+(y-2),INK,5);
+    case "lashes": return '<circle cx="'+x+'" cy="'+y+'" r="13" fill="#fff" stroke="'+INK+'" stroke-width="3"/><circle cx="'+x+'" cy="'+y+'" r="8" fill="'+col+'"/><circle cx="'+x+'" cy="'+y+'" r="4" fill="'+INK+'"/><circle cx="'+(x+4)+'" cy="'+(y-4)+'" r="2.5" fill="#fff"/>'
+      +line("M"+(x-12)+","+(y-10)+" l-5,-6 M"+x+","+(y-14)+" v-7 M"+(x+12)+","+(y-10)+" l5,-6",INK,3);
+    case "side": return '<circle cx="'+x+'" cy="'+y+'" r="14" fill="#fff" stroke="'+INK+'" stroke-width="3"/><circle cx="'+(x+5)+'" cy="'+y+'" r="7" fill="'+INK+'"/>';
+  }
+  return "";
+}
+function brow(kind,x,y,c,right){
+  var d=right?-1:1;
+  switch(kind){
+    case "flat": return line("M"+(x-12)+","+y+" H"+(x+12),c,5);
+    case "arched": return line("M"+(x-13)+","+(y+3)+" Q"+x+","+(y-8)+" "+(x+13)+","+(y+3),c,5);
+    case "angry": return line("M"+(x-12*d)+","+(y-4)+" L"+(x+12*d)+","+(y+4),c,6);
+    case "worried": return line("M"+(x-12*d)+","+(y+4)+" L"+(x+12*d)+","+(y-4),c,5);
+    case "thick": return '<rect x="'+(x-15)+'" y="'+(y-5)+'" width="30" height="9" rx="4.5" fill="'+c+'"/>';
+  }
+  return "";
+}
+function mouth(kind){
+  switch(kind){
+    case "smile": return line("M178,186 Q200,208 222,186",INK,5);
+    case "grin": return '<path d="M174,184 Q200,216 226,184 Z" fill="#fff" stroke="'+INK+'" stroke-width="4" stroke-linejoin="round"/>';
+    case "laugh": return '<path d="M176,184 Q200,218 224,184 Z" fill="'+INK+'" stroke="'+INK+'" stroke-width="4" stroke-linejoin="round"/><ellipse cx="200" cy="196" rx="9" ry="4" fill="#E86A7A"/>';
+    case "smirk": return line("M182,192 Q206,198 222,182",INK,5);
+    case "neutral": return line("M184,192 H216",INK,5);
+    case "surprised": return '<ellipse cx="200" cy="194" rx="8" ry="10" fill="'+INK+'"/>';
+    case "tongue": return '<rect x="194" y="192" width="14" height="16" rx="7" fill="#E86A7A" stroke="'+INK+'" stroke-width="3"/>'+line("M178,186 Q200,206 222,186",INK,5);
+    case "sad": return line("M180,198 Q200,182 220,198",INK,5);
+    case "cat": return line("M178,188 Q189,202 200,188 Q211,202 222,188",INK,5);
+  }
+  return "";
+}
+function glasses(kind,y){
+  switch(kind){
+    case "round": return '<circle cx="165" cy="'+y+'" r="21" fill="#fff" fill-opacity=".15" stroke="'+INK+'" stroke-width="4"/><circle cx="235" cy="'+y+'" r="21" fill="#fff" fill-opacity=".15" stroke="'+INK+'" stroke-width="4"/>'+line("M186,"+y+" H214",INK,4);
+    case "square": return '<rect x="143" y="'+(y-17)+'" width="44" height="34" rx="6" fill="#fff" fill-opacity=".15" stroke="'+INK+'" stroke-width="4"/><rect x="213" y="'+(y-17)+'" width="44" height="34" rx="6" fill="#fff" fill-opacity=".15" stroke="'+INK+'" stroke-width="4"/>'+line("M187,"+y+" H213",INK,4);
+    case "shades": return '<rect x="140" y="'+(y-15)+'" width="50" height="32" rx="12" fill="#1E1E24"/><rect x="210" y="'+(y-15)+'" width="50" height="32" rx="12" fill="#1E1E24"/>'+line("M188,"+(y-6)+" H212",'#1E1E24',5)+line("M150,"+(y-6)+" l10,-4 M220,"+(y-6)+" l10,-4","#fff",3);
+    case "patch": return line("M122,"+(y-30)+" L278,"+(y+14),'#1E1E24',4)+'<ellipse cx="165" cy="'+(y-2)+'" rx="22" ry="19" fill="#1E1E24"/>';
+  }
+  return "";
+}
+function topArt(s){
+  var a=s.accent,c=s.topColor,k=sh(c,.32),o="";
+  switch(s.top){
+    case "stripes": [262,294,326].forEach(function(y){o+='<rect x="117" y="'+y+'" width="166" height="16" fill="'+a+'"/>'});break;
+    case "hoodie":
+      o+='<path d="M158,234 Q200,266 242,234" '+st(c)+'/>';
+      o+=line("M188,252 V284 M212,252 V284",a,5);
+      o+='<path d="M160,370 V338 Q160,328 170,328 H230 Q240,328 240,338 V370" fill="none" stroke="'+k+'" stroke-width="4" stroke-linecap="round"/>';break;
+    case "overalls":
+      o+=line("M160,274 L142,236 M240,274 L258,236",a,14);
+      o+='<rect x="152" y="270" width="96" height="100" rx="8" '+st(a)+'/>';
+      o+='<circle cx="164" cy="284" r="5" fill="#F5F3EE"/><circle cx="236" cy="284" r="5" fill="#F5F3EE"/>';
+      o+='<rect x="182" y="300" width="36" height="26" rx="5" fill="none" stroke="'+sh(a,.32)+'" stroke-width="3"/>';break;
+    case "suit":
+      o+='<polygon points="200,314 170,234 230,234" fill="#F5F3EE"/>';
+      o+='<path d="M200,244 L190,258 L200,306 L210,258 Z" '+st(a,3)+'/>';
+      o+=line("M170,234 L200,314 L230,234",k,4);
+      o+='<circle cx="200" cy="332" r="4" fill="'+k+'"/><circle cx="200" cy="350" r="4" fill="'+k+'"/>';break;
+    case "star": o+='<polygon points="'+star(200,302,36,16)+'" '+st(a)+'/>';break;
+    case "heart": o+='<path d="M200,330 C156,300 166,266 188,266 C196,266 200,274 200,280 C200,274 204,266 212,266 C234,266 244,300 200,330 Z" '+st(a)+'/>';break;
+    case "robot":
+      o+='<rect x="148" y="256" width="104" height="76" rx="8" '+st("#E8EBEF")+'/>';
+      o+='<circle cx="170" cy="278" r="7" fill="#E63946"/><circle cx="194" cy="278" r="7" fill="#F6C02C"/><circle cx="218" cy="278" r="7" fill="#3DAA5C"/>';
+      o+='<rect x="162" y="298" width="76" height="8" rx="4" fill="'+a+'"/><rect x="162" y="314" width="46" height="8" rx="4" fill="#8B95A1"/>';break;
+    case "jersey":
+      o+=line("M176,234 L200,258 L224,234",a,8);
+      o+='<text x="200" y="344" text-anchor="middle" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="78" fill="'+a+'" stroke="'+k+'" stroke-width="3">7</text>';break;
+    case "zip":
+      o+=line("M200,234 V370",k,4)+'<rect x="194" y="246" width="12" height="18" rx="4" fill="'+a+'"/>';
+      o+=line("M134,330 H170 M230,330 H266",k,4);break;
+  }
+  return o;
+}
+function itemArt(s){
+  var a=s.accent,o="";
+  switch(s.item){
+    case "balloon":
+      o+=line("M309,352 Q336,290 358,216",INK,2.5);
+      o+='<path d="M352,214 h12 l-6,-8 Z" '+st(a,3)+'/><ellipse cx="358" cy="174" rx="30" ry="36" '+st(a)+'/><ellipse cx="347" cy="160" rx="6" ry="10" fill="#fff" fill-opacity=".45"/>';break;
+    case "wand":
+      o+=line("M296,386 L340,304",'#5A3A22',7)+'<polygon points="'+star(345,292,18,8)+'" '+st("#F6C02C",3)+'/>';break;
+    case "flower":
+      o+=line("M309,366 L314,294",'#3DAA5C',6);
+      for(var i=0;i<5;i++){var t=-Math.PI/2+i*2*Math.PI/5;o+='<circle cx="'+(314+13*Math.cos(t)).toFixed(1)+'" cy="'+(280+13*Math.sin(t)).toFixed(1)+'" r="10" '+st(a,3)+'/>'}
+      o+='<circle cx="314" cy="280" r="8" '+st("#F6C02C",3)+'/>';break;
+    case "cup":
+      o+='<rect x="290" y="318" width="38" height="44" rx="6" '+st("#F5F3EE")+'/><rect x="292" y="332" width="34" height="14" fill="'+a+'"/><rect x="286" y="310" width="46" height="11" rx="4" '+st("#7A4E2D",3)+'/>';break;
+    case "lollipop":
+      o+=line("M309,366 V300",'#C9C2B6',6)+'<circle cx="309" cy="282" r="22" '+st(a)+'/>'+line("M309,282 m0,-12 a12,12 0 1 1 -12,12 a7,7 0 1 1 12,0","#fff",3);break;
+    case "flag":
+      o+=line("M309,374 V258",INK,5)+'<path d="M311,260 L362,278 L311,298 Z" '+st(a)+'/>';break;
+  }
+  return o;
+}
+
+function draw(s){
+  var o=[],skin=s.skin,hc=s.hairColor,EY=156;
+  if(s.bgShape==="card") o.push('<rect width="400" height="520" rx="44" fill="'+s.bg+'"/>');
+  else if(s.bgShape==="circle") o.push('<circle cx="200" cy="266" r="198" fill="'+s.bg+'"/>');
+  o.push('<ellipse cx="200" cy="492" rx="112" ry="11" fill="#000" fill-opacity=".14"/>');
+
+  var covered=COVERING[s.hat];
+  if(HAIR_BACK[s.hair] && !(covered && s.hair==="bun")) o.push(HAIR_BACK[s.hair](hc));
+
+  var rightFree=s.item==="none";
+  var la={down:8,wave:150,cheer:150,wide:62}[s.pose];
+  var ra=rightFree?{down:-8,wave:-8,cheer:-150,wide:-62}[s.pose]:-8;
+  o.push('<g transform="rotate('+la+' 93 256)"><rect x="68" y="238" width="46" height="112" rx="22" '+st(s.topColor)+'/><circle cx="91" cy="362" r="21" '+st(skin)+'/></g>');
+  o.push('<g transform="rotate('+ra+' 307 256)"><rect x="286" y="238" width="46" height="112" rx="22" '+st(s.topColor)+'/>'+itemArt(s)+'<circle cx="309" cy="362" r="21" '+st(skin)+'/></g>');
+
+  var bare=s.bottom==="shorts"||s.bottom==="skirt", lc=bare?skin:s.legColor;
+  o.push('<rect x="119" y="384" width="76" height="88" rx="6" '+st(lc)+'/><rect x="205" y="384" width="76" height="88" rx="6" '+st(lc)+'/>');
+  if(s.bottom==="shorts") o.push('<rect x="117" y="384" width="80" height="40" rx="6" '+st(s.legColor)+'/><rect x="203" y="384" width="80" height="40" rx="6" '+st(s.legColor)+'/>');
+  o.push('<rect x="109" y="458" width="88" height="30" rx="13" '+st(s.shoeColor)+'/><rect x="203" y="458" width="88" height="30" rx="13" '+st(s.shoeColor)+'/>');
+  o.push('<rect x="115" y="362" width="170" height="28" rx="8" '+st(s.legColor)+'/>');
+  if(s.bottom==="skirt") o.push('<path d="M119,368 L98,430 Q200,448 302,430 L281,368 Z" '+st(s.legColor)+'/>'+line("M160,392 L152,434 M200,394 V438 M240,392 L248,434",sh(s.legColor,.32),3));
+  o.push('<rect x="176" y="212" width="48" height="28" '+st(skin)+'/>');
+  o.push('<rect x="115" y="232" width="170" height="140" rx="16" '+st(s.topColor)+'/>');
+  o.push(topArt(s));
+
+  o.push('<rect x="106" y="146" width="20" height="34" rx="9" '+st(skin)+'/><rect x="274" y="146" width="20" height="34" rx="9" '+st(skin)+'/>');
+  o.push('<rect x="120" y="90" width="160" height="130" rx="34" '+st(skin)+'/>');
+
+  if(s.cheeks==="blush") o.push('<ellipse cx="140" cy="180" rx="13" ry="8" fill="#F0607A" fill-opacity=".45"/><ellipse cx="260" cy="180" rx="13" ry="8" fill="#F0607A" fill-opacity=".45"/>');
+  if(s.cheeks==="freckles") [[134,176],[144,182],[150,174],[250,174],[256,182],[266,176]].forEach(function(p){o.push('<circle cx="'+p[0]+'" cy="'+p[1]+'" r="2.6" fill="'+sh(skin,.38)+'"/>')});
+
+  var BEARD="M122,160 V186 Q122,218 156,218 H244 Q278,218 278,186 V160 Q270,178 258,180 Q230,170 200,172 Q170,170 142,180 Q130,178 122,160 Z";
+  if(s.beard==="stubble") o.push('<path d="'+BEARD+'" fill="'+sh(hc,.1)+'" fill-opacity=".28"/>');
+  if(s.beard==="full") o.push('<path d="'+BEARD+'" '+st(hc,3)+'/><rect x="172" y="178" width="56" height="32" rx="15" fill="'+skin+'"/>');
+  if(s.beard==="goatee") o.push('<rect x="184" y="202" width="32" height="16" rx="8" '+st(hc,3)+'/>');
+  o.push(mouth(s.mouth));
+  if(s.beard==="moustache") o.push('<path d="M172,182 Q186,166 200,176 Q214,166 228,182 Q212,186 200,180 Q188,186 172,182 Z" '+st(hc,3)+'/>');
+
+  o.push(eye(s.eyes,165,EY,s.eyeColor,false)+eye(s.eyes,235,EY,s.eyeColor,true));
+  var bc=sh(hc,.3);
+  o.push(brow(s.brows,165,132,bc,false)+brow(s.brows,235,132,bc,true));
+  o.push(glasses(s.glasses,EY));
+
+  if(covered){ if(s.hair!=="none") o.push('<path d="'+TOPCAP+'" '+st(hc)+'/>'); }
+  else o.push(HAIR_FRONT[s.hair](hc));
+  o.push(hat(s));
+  return o.join("");
+}
+
+/* ---------- options ---------- */
+var CROP={legs:"60 350 280 150",head:"70 0 260 250",face:"112 104 176 122",torso:"60 214 280 180",item:"240 130 160 260",full:"0 0 400 520"};
+var TABS=[
+ {name:"Κεφάλι",groups:[
+   {key:"skin",label:"Δέρμα",colors:SKIN},
+   {key:"hair",label:"Μαλλιά",crop:"head",opts:[["none","Χωρίς μαλλιά"],["buzz","Ξυρισμένα"],["short","Κοντά"],["side","Χωρίστρα"],["spiky","Καρφάκια"],["mohawk","Μοϊκάνα"],["curly","Σγουρά"],["afro","Άφρο"],["bob","Καρέ"],["long","Μακριά"],["ponytail","Αλογοουρά"],["bun","Κότσος"],["pigtails","Κοτσιδάκια"]]},
+   {key:"hairColor",label:"Χρώμα μαλλιών",colors:HAIRC},
+   {key:"hat",label:"Καπέλο",crop:"head",opts:[["none","Χωρίς"],["cap","Τζόκεϊ"],["beanie","Σκούφος"],["hardhat","Κράνος"],["wizard","Μάγου"],["crown","Στέμμα"],["party","Πάρτι"],["headphones","Ακουστικά"],["bow","Φιόγκος"]]},
+   {key:"hatColor",label:"Χρώμα καπέλου",colors:CLOTH}]},
+ {name:"Πρόσωπο",groups:[
+   {key:"eyes",label:"Μάτια",crop:"face",opts:[["round","Στρογγυλά"],["dot","Τελίτσες"],["wide","Μεγάλα"],["sparkle","Λαμπερά"],["lashes","Βλεφαρίδες"],["side","Πλάγια ματιά"],["happy","Χαρούμενα"],["sleepy","Νυσταγμένα"],["wink","Κλείνει το μάτι"]]},
+   {key:"eyeColor",label:"Χρώμα ματιών",colors:EYEC},
+   {key:"brows",label:"Φρύδια",crop:"face",opts:[["none","Χωρίς"],["arched","Καμπύλα"],["flat","Ίσια"],["thick","Χοντρά"],["angry","Θυμωμένα"],["worried","Ανήσυχα"]]},
+   {key:"mouth",label:"Στόμα",crop:"face",opts:[["smile","Χαμόγελο"],["grin","Πλατύ χαμόγελο"],["laugh","Γέλιο"],["smirk","Πονηρό"],["cat","Σκανταλιάρικο"],["tongue","Γλώσσα έξω"],["neutral","Ίσιο"],["surprised","Έκπληξη"],["sad","Λυπημένο"]]},
+   {key:"cheeks",label:"Μάγουλα",crop:"face",opts:[["none","Απλά"],["blush","Ροδαλά"],["freckles","Φακίδες"]]},
+   {key:"glasses",label:"Γυαλιά",crop:"face",opts:[["none","Χωρίς"],["round","Στρογγυλά"],["square","Τετράγωνα"],["shades","Γυαλιά ηλίου"],["patch","Πειρατής"]]},
+   {key:"beard",label:"Αστεία μούσια",crop:"face",opts:[["none","Χωρίς"],["moustache","Μουστάκι"],["goatee","Μουσάκι"],["full","Γένια"]]}]},
+ {name:"Ρούχα",groups:[
+   {key:"top",label:"Μπλούζα",crop:"torso",opts:[["plain","Απλή"],["hoodie","Φούτερ"],["stripes","Ρίγες"],["zip","Ζακέτα"],["overalls","Σαλοπέτα"],["suit","Κοστούμι"],["jersey","Φανέλα"],["star","Αστέρι"],["heart","Καρδιά"],["robot","Ρομπότ"]]},
+   {key:"topColor",label:"Χρώμα μπλούζας",colors:CLOTH},
+   {key:"accent",label:"Χρώμα σχεδίου",colors:CLOTH},
+   {key:"bottom",label:"Παντελόνι ή φούστα",crop:"legs",opts:[["trousers","Παντελόνι"],["shorts","Σορτς"],["skirt","Φούστα"]]},
+   {key:"legColor",label:"Χρώμα παντελονιού ή φούστας",colors:CLOTH},
+   {key:"shoeColor",label:"Παπούτσια",colors:CLOTH}]},
+ {name:"Έξτρα",groups:[
+   {key:"pose",label:"Στάση",crop:"full",opts:[["down","Χέρια κάτω"],["wave","Χαιρετάει"],["cheer","Ζήτω!"],["wide","Χέρια ανοιχτά"]]},
+   {key:"item",label:"Στο χέρι",crop:"item",opts:[["none","Τίποτα"],["balloon","Μπαλόνι"],["wand","Μαγικό ραβδί"],["flower","Λουλούδι"],["cup","Ποτήρι"],["lollipop","Γλειφιτζούρι"],["flag","Σημαία"]]},
+   {key:"bgShape",label:"Φόντο",crop:"full",opts:[["card","Κάρτα"],["circle","Κύκλος"],["none","Χωρίς"]]},
+   {key:"bg",label:"Χρώμα φόντου",colors:BGC}]}
+];
+
+/* ---------- app ---------- */
+if(typeof document!=="undefined"){(function(){
+  var KEY="brick-buddy-v1",state=Object.assign({},DEFAULTS),name="",tab=0,about={me:""};
+  function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  try{var saved=JSON.parse(localStorage.getItem(KEY)||"null");
+    if(saved&&saved.state){Object.keys(DEFAULTS).forEach(function(k){if(typeof saved.state[k]==="string")state[k]=saved.state[k]});name=String(saved.name||"").slice(0,24);
+      var old=[saved.school,saved.out].filter(Boolean).join("\n");
+      about.me=String(saved.me||old||"").slice(0,400)}
+  }catch(e){}
+  if(saved&&saved.state&&(saved.state.kind==="girl"||saved.state.kind==="boy"))state.kind=saved.state.kind;
+  validate();
+  function validate(){
+    TABS.forEach(function(t){t.groups.forEach(function(g){
+      var ok=(g.opts||g.colors).some(function(o){return (g.opts?o[0]:o[1])===state[g.key]});
+      if(!ok)state[g.key]=DEFAULTS[g.key];
+    })});
+  }
+  var $=function(id){return document.getElementById(id)};
+  var avatar=$("avatar"),panel=$("panel"),tabs=$("tabs"),status=$("status"),nameEl=$("figname");
+  nameEl.value=name;
+
+  function persist(){try{localStorage.setItem(KEY,JSON.stringify({state:state,name:name,me:about.me}))}catch(e){}}
+  function say(t){status.textContent=t}
+
+  function renderAvatar(){avatar.innerHTML=draw(state)}
+  function renderTabs(){
+    tabs.innerHTML=TABS.map(function(t,i){return '<button class="tab" type="button" role="tab" id="tab-'+i+'" data-tab="'+i+'" aria-selected="'+(i===tab)+'">'+t.name+'</button>'}).join("")
+      +'<button class="tab" type="button" role="tab" id="tab-about" data-tab="'+TABS.length+'" aria-selected="'+(tab===TABS.length)+'">Για μένα</button>';
+  }
+  function renderPanel(){
+    if(tab===TABS.length){
+      panel.innerHTML='<div class="about">'
+        +'<div class="field"><label for="act-me">About me</label>'
+        +'<textarea id="act-me" data-about="me" rows="6" maxlength="400" placeholder="Γράψε για σένα: τι σου αρέσει να κάνεις στο σχολείο και εκτός σχολείου.">'+esc(about.me)+'</textarea></div>'
+        +'<p class="hint">Ό,τι γράψεις εδώ μπαίνει κάτω από το avatar όταν αποθηκεύεις την εικόνα.</p></div>';
+      return;
+    }
+    panel.innerHTML=TABS[tab].groups.map(function(g){
+      var inner;
+      if(g.colors){
+        inner='<div class="swatches">'+g.colors.map(function(c){
+          return '<button type="button" class="sw" data-k="'+g.key+'" data-v="'+c[1]+'" title="'+c[0]+'" aria-label="'+c[0]+'" aria-pressed="'+(state[g.key]===c[1])+'" style="background:'+c[1]+'"></button>'}).join("")+'</div>';
+      }else{
+        inner='<div class="tiles">'+g.opts.map(function(o){
+          var s=Object.assign({},state);s[g.key]=o[0];
+          if(g.crop!=="full")s.bgShape="none";
+          if(g.key==="bgShape")s.bgShape=o[0];
+          return '<button type="button" class="tile" data-k="'+g.key+'" data-v="'+o[0]+'" aria-pressed="'+(state[g.key]===o[0])+'"><svg viewBox="'+CROP[g.crop]+'" aria-hidden="true">'+draw(s)+'</svg><span>'+o[1]+'</span></button>'}).join("")+'</div>';
+      }
+      return '<fieldset><legend>'+g.label+'</legend>'+inner+'</fieldset>';
+    }).join("");
+  }
+  function renderKind(){
+    Array.prototype.forEach.call(document.querySelectorAll("[data-kind]"),function(b){b.setAttribute("aria-pressed",String(b.dataset.kind===state.kind))});
+  }
+  function refresh(){renderAvatar();renderPanel();renderKind();persist()}
+  $("kind").addEventListener("click",function(e){
+    var b=e.target.closest("[data-kind]");if(!b)return;
+    state.kind=b.dataset.kind;Object.assign(state,PRESETS[state.kind]);
+    refresh();say(state.kind==="girl"?"Να ένα κορίτσι! Κάν'το δικό σου.":"Να ένα αγόρι! Κάν'το δικό σου.");
+  });
+
+  tabs.addEventListener("click",function(e){
+    var b=e.target.closest("[data-tab]");if(!b)return;
+    tab=+b.dataset.tab;renderTabs();renderPanel();
+  });
+  panel.addEventListener("click",function(e){
+    var b=e.target.closest("[data-k]");if(!b)return;
+    var k=b.dataset.k,v=b.dataset.v;state[k]=v;
+    renderAvatar();renderPanel();persist();
+    var again=panel.querySelector('[data-k="'+k+'"][data-v="'+v+'"]');if(again)again.focus({preventScroll:true});
+    say("");
+  });
+  panel.addEventListener("input",function(e){
+    var k=e.target&&e.target.dataset&&e.target.dataset.about;if(!k)return;
+    about[k]=e.target.value.slice(0,400);persist();
+  });
+  nameEl.addEventListener("input",function(){name=nameEl.value.slice(0,24);persist()});
+
+  $("btn-random").addEventListener("click",function(){
+    TABS.forEach(function(t){t.groups.forEach(function(g){
+      if(g.key==="bgShape")return;
+      var list=g.opts||g.colors,pick=list[Math.floor(Math.random()*list.length)];
+      state[g.key]=g.opts?pick[0]:pick[1];
+    })});
+    if(Math.random()<.5)state.hat="none";
+    if(Math.random()<.6)state.glasses="none";
+    if(Math.random()<.85)state.beard="none";
+    if(Math.random()<.5)state.item="none";
+    refresh();say("Τα-νταά! Ένα ολοκαίνουριο avatar.");
+  });
+  $("btn-reset").addEventListener("click",function(){var kd=state.kind;state=Object.assign({},DEFAULTS,PRESETS[kd],{kind:kd});refresh();say("Πάμε πάλι από την αρχή!")});
+
+  function svgText(px){
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 520" width="'+px+'" height="'+Math.round(px*1.3)+'">'+draw(state)+'</svg>';
+  }
+  function fileBase(){
+    var b=name.trim().replace(/[^\p{L}\p{N} _-]+/gu,"").replace(/\s+/g,"-").slice(0,40);
+    return b||"avatar";
+  }
+  var downloads=null;
+  var standalone=!(window.claude&&typeof window.claude.use==="function");
+  function saveFile(filename,data){
+    if(standalone){
+      try{
+        var url=URL.createObjectURL(data),a=document.createElement("a");
+        a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+        setTimeout(function(){URL.revokeObjectURL(url)},2000);
+        say("Αποθηκεύτηκε: "+filename);
+      }catch(e){say("Η αποθήκευση δεν είναι διαθέσιμη εδώ.")}
+      return Promise.resolve();
+    }
+    return downloads.save({filename:filename,data:data}).then(function(){say("Αποθηκεύτηκε: "+filename)})
+      .catch(function(err){
+        var c=err&&err.code;
+        if(c==="declined")say("Η αποθήκευση ακυρώθηκε.");
+        else if(c==="rate_limited")say("Υπάρχει ήδη ανοιχτή αποθήκευση. Τελείωσέ την και δοκίμασε ξανά.");
+        else if(c==="host_unavailable")say("Εδώ δεν γίνεται αποθήκευση. Άνοιξε τη σελίδα σε browser.");
+        else say("Η αποθήκευση δεν είναι διαθέσιμη εδώ.");
+      });
+  }
+  function wrap(g,text,maxW){
+    var lines=[];
+    String(text).split(/\n/).forEach(function(par){
+      var cur="";
+      par.trim().split(/\s+/).forEach(function(w){
+        if(!w)return;
+        var t=cur?cur+" "+w:w;
+        if(cur&&g.measureText(t).width>maxW){lines.push(cur);cur=w}else cur=t;
+      });
+      if(cur)lines.push(cur);
+    });
+    return lines;
+  }
+  function saveImage(ext){
+    var img=new Image();
+    img.onload=function(){
+      var W=1000,H=1300,PAD=70,FF='"Manrope","Segoe UI",Arial,sans-serif';
+      var c=document.createElement("canvas"),g=c.getContext("2d");
+      var blocks=[],nm=name.trim(),me=about.me.trim();
+      function add(font,color,text,lh,gap,center){
+        g.font=font;blocks.push({font:font,color:color,lines:wrap(g,text,W-2*PAD),lh:lh,gap:gap,center:center});
+      }
+      if(nm)add("700 64px "+FF,"#1D2530",nm,76,10,true);
+      if(me){add("700 32px "+FF,"#2F6FE4","About me",44,28,false);add("500 38px "+FF,"#1D2530",me,50,0,false)}
+      var extra=0;blocks.forEach(function(b){extra+=b.gap+b.lines.length*b.lh});
+      if(extra)extra+=90;
+      c.width=W;c.height=H+extra;
+      if(ext==="jpg"||extra){g.fillStyle="#FFFFFF";g.fillRect(0,0,c.width,c.height)}
+      g.drawImage(img,0,0,W,H);
+      var y=H+30;g.textBaseline="top";
+      blocks.forEach(function(b){
+        y+=b.gap;g.font=b.font;g.fillStyle=b.color;g.textAlign=b.center?"center":"left";
+        b.lines.forEach(function(l){g.fillText(l,b.center?W/2:PAD,y);y+=b.lh});
+      });
+      c.toBlob(function(blob){
+        if(!blob){say("Δεν μπόρεσα να φτιάξω την εικόνα. Δοκίμασε ξανά.");return}
+        saveFile(fileBase()+"."+ext,blob);
+      },ext==="jpg"?"image/jpeg":"image/png",0.92);
+    };
+    img.onerror=function(){say("Δεν μπόρεσα να φτιάξω την εικόνα. Δοκίμασε ξανά.")};
+    img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svgText(1000));
+  }
+  $("btn-png").addEventListener("click",function(){saveImage("png")});
+  $("btn-jpg").addEventListener("click",function(){saveImage("jpg")});
+  if(standalone){$("btn-png").hidden=false;$("btn-jpg").hidden=false}
+  else{
+    window.claude.use("downloads").then(function(d){
+      if(!d)return;downloads=d;$("btn-png").hidden=false;$("btn-jpg").hidden=false;
+    }).catch(function(){});
+  }
+
+  renderTabs();refresh();
+})();}
+if(typeof module!=="undefined")module.exports={draw:draw,DEFAULTS:DEFAULTS,TABS:TABS};
+</script>
+</body>
+</html>
