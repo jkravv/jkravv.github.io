@@ -1,0 +1,93 @@
+/* Κοινό θέμα: τεχνολογία – σκούρο φόντο, πλέγμα κυκλώματος, νέον τόνοι */
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500&display=swap");
+
+:root {
+  --bg: #070b14;
+  --panel: rgba(16, 24, 40, .72);
+  --line: rgba(120, 160, 255, .16);
+  --ink: #e6edf7;
+  --muted: #8b9ab3;
+  --cyan: #22d3ee;
+  --violet: #a78bfa;
+  --green: #34d399;
+  --red: #f87171;
+  --display: "Space Grotesk", system-ui, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  min-height: 100vh;
+  font-family: var(--display);
+  color: var(--ink);
+  background:
+    radial-gradient(1000px 600px at 85% -10%, rgba(167,139,250,.20), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(34,211,238,.16), transparent 60%),
+    linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 40px 40px,
+    var(--bg);
+  background-attachment: fixed;
+}
+a { color: inherit; }
+
+/* μπάρα πλοήγησης */
+nav.top {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap;
+  padding: .8rem clamp(1rem, 4vw, 2.5rem);
+  background: rgba(7, 11, 20, .78);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+nav.top .brand { font-family: var(--mono); font-size: .95rem; text-decoration: none; color: var(--cyan); margin-right: auto; }
+nav.top .brand::before { content: "> "; color: var(--violet); }
+nav.top a.link { text-decoration: none; color: var(--muted); font-weight: 500; padding: .3rem 0; border-bottom: 2px solid transparent; }
+nav.top a.link:hover, nav.top a.link[aria-current="page"] { color: var(--ink); border-bottom-color: var(--cyan); }
+
+main { max-width: 1100px; margin: 0 auto; padding: clamp(2rem, 6vw, 4.5rem) clamp(1rem, 4vw, 2.5rem) 4rem; }
+
+.kicker { font-family: var(--mono); font-size: .85rem; letter-spacing: .08em; color: var(--cyan); margin: 0 0 .8rem; }
+h1 { font-size: clamp(2.1rem, 5.5vw, 3.6rem); line-height: 1.05; margin: 0 0 1rem; letter-spacing: -.02em; }
+h1 .grad { background: linear-gradient(90deg, var(--cyan), var(--violet)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lead { color: var(--muted); font-size: 1.15rem; max-width: 60ch; margin: 0; }
+h2 { font-size: 1.05rem; font-family: var(--mono); font-weight: 500; color: var(--muted); margin: 2.8rem 0 1rem; display: flex; align-items: center; gap: .8rem; }
+h2::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+/* μεγάλες κάρτες αρχικής */
+.hub { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.4rem; margin-top: 3rem; }
+a.portal {
+  position: relative; display: flex; flex-direction: column; gap: .6rem;
+  min-height: 260px; padding: 2rem; text-decoration: none;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 20px;
+  overflow: hidden; transition: transform .2s, border-color .2s, box-shadow .2s;
+}
+a.portal::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px;
+  background: linear-gradient(135deg, var(--accent, var(--cyan)), transparent 55%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude; opacity: .7;
+}
+a.portal:hover, a.portal:focus-visible { transform: translateY(-4px); box-shadow: 0 18px 50px -20px var(--accent, var(--cyan)); outline: none; }
+a.portal .icon { font-size: 2.8rem; }
+a.portal .title { font-size: 1.7rem; font-weight: 700; }
+a.portal .desc { color: var(--muted); }
+a.portal .meta { margin-top: auto; font-family: var(--mono); font-size: .85rem; color: var(--accent, var(--cyan)); }
+a.portal .meta::after { content: "  →"; transition: margin .2s; }
+a.portal:hover .meta::after { margin-left: .4rem; }
+
+/* κάρτες δραστηριοτήτων */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .9rem; }
+a.card {
+  display: flex; flex-direction: column; gap: .35rem; padding: 1.1rem 1.2rem;
+  text-decoration: none; background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+  transition: transform .15s, border-color .15s, background .15s;
+}
+a.card:hover, a.card:focus-visible { transform: translateY(-2px); border-color: var(--cyan); background: rgba(22, 34, 56, .85); outline: none; }
+a.card strong { font-size: 1.05rem; }
+a.card span { color: var(--muted); font-size: .92rem; }
+a.card code { font-family: var(--mono); font-size: .75rem; color: var(--violet); }
+
+footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 1rem 2.5rem; font-family: var(--mono); }
+footer a { color: var(--cyan); text-decoration: none; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
