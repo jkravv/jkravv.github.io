@@ -8,8 +8,8 @@
 |---|---|
 | `christmas/` | `index.html` – σελίδα με όλες τις χριστουγεννιάτικες δραστηριότητες |
 | `avatar/` | `index.html` – σελίδα avatar· `avatar1.html` (Φτιάξε το avatar σου), `avatar2.html` (Φτιάξε το πρόσωπό σου) |
-| `keyboard/` | `level1.html`, `level2.html`, `level3.html`, `letter.html` |
-| `stories/` | `christmas-carol.html`, `scrooge-mission.html`, `santa-secret.html` |
+| `keyboard/` | `level1.html`, `level2.html`, `level3.html`, `santa-secret.html`, `letter.html` |
+| `stories/` | `christmas-carol.html`, `scrooge-mission.html` |
 | `games/` | `xotikoulis.html`, `snowball.html`, `xmas_*.html` |
 | `assets/` | `site.css` – κοινό θέμα των σελίδων μενού |
 
