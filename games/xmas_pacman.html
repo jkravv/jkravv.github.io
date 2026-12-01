@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Αϊ-Βασίλης και Καλικάντζαροι</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: γρήγορο παιχνίδι λαβυρίνθου, παιχνιδιάρικο, με ελληνική λαογραφία
+   IDEA: λαβύρινθος από έλατα με λαμπάκια· ο Αϊ-Βασίλης τρώει κουραμπιέδες, οι καλικάντζαροι κυνηγούν
+   PICTURE: ο λαβύρινθος σε νυχτερινό μπλε, γιρλάντες με χρωματιστά λαμπάκια
+   COLOUR and TYPE: κόκκινο γιορτής, πράσινο έλατου, χρυσό · Comfortaa + Noto Sans
+   LAYOUT: κόκκινη μπάρα, λαβύρινθος αριστερά, χειριστήριο και υπόμνημα δεξιά */
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f7f3,#0b261d);--panel:light-dark(#ffffff,#11392c);--ink:light-dark(#10291f,#f1f7f3);
+--muted:light-dark(#4a6156,#b5ccc0);--hdr:light-dark(#b3122e,#6e0b1e);--red:light-dark(#c8102e,#ff5a68);
+--green:light-dark(#17703f,#36c47b);--gold:light-dark(#9a6b00,#f2c14e);--line:light-dark(#d3e1d8,#255541);--key:light-dark(#ffffff,#174a39)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(16px,2.4vw,32px) max(3vw,12px)}.wrap{max-width:1500px;margin:0 auto}
+header.band{background:var(--hdr);color:#fff;padding-bottom:22px}
+h1{font:700 clamp(28px,4.4vw,46px)/1.05 Comfortaa,sans-serif;margin:0 0 6px;text-wrap:balance}
+.sub{margin:0 0 18px;font-size:17px;opacity:.92}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{font:600 15px "Noto Sans",sans-serif;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.1);color:#fff;cursor:pointer}
+.chip[aria-pressed=true]{background:#fff;color:#8f0e25;border-color:#fff}.chip:disabled{opacity:.5}
+button:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
+.game{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:clamp(16px,2.4vw,32px);align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.08);padding:clamp(10px,1.4vw,16px)}
+.hud{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 18px;padding:4px 6px 10px}
+.hud .v{font:700 clamp(20px,2.6vw,26px)/1 Comfortaa,sans-serif}.hud .l{font-size:13px;color:var(--muted);display:block}
+.lives{color:var(--red);letter-spacing:2px}
+.stage{position:relative;width:min(100%,calc((100vh - 120px) * 19 / 21));aspect-ratio:19/21;border-radius:12px;overflow:hidden;background:#0b1d3a;margin:0 auto}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.over{position:absolute;inset:0;display:grid;place-items:center;background:rgba(6,18,36,.62);padding:16px;text-align:center;color:#fff}
+.over[hidden]{display:none}
+.over h2{font:700 clamp(24px,4vw,36px)/1.1 Comfortaa,sans-serif;margin:0 0 10px}
+.over p{margin:0 auto 16px;max-width:380px;font-size:16px}
+.over .big{font:700 clamp(36px,6vw,56px)/1 Comfortaa,sans-serif;color:#f2c14e;margin:4px 0 10px}
+.btn{font:700 18px "Noto Sans",sans-serif;min-height:54px;padding:12px 28px;border-radius:16px;border:0;background:#17703f;color:#fff;cursor:pointer;box-shadow:0 4px 0 #0d4a29}
+.btn:hover{background:#1d8a4e}
+.btn.sm{font-size:15px;min-height:44px;padding:8px 16px;background:transparent;color:var(--green);border:2px solid var(--green);box-shadow:none}
+.side{display:grid;gap:18px}
+h2.t{font:700 18px Comfortaa,sans-serif;margin:0 0 10px}
+.pad{display:grid;grid-template-columns:repeat(3,72px);grid-template-rows:repeat(3,72px);gap:8px;justify-content:center}
+.pad button{border-radius:18px;border:2px solid var(--line);background:var(--key);color:var(--ink);font:700 32px sans-serif;cursor:pointer;box-shadow:0 4px 0 var(--line);touch-action:manipulation}
+.pad button:active{transform:translateY(3px);box-shadow:none;border-color:var(--gold)}
+.pad .u{grid-area:1/2}.pad .l{grid-area:2/1}.pad .r{grid-area:2/3}.pad .d{grid-area:3/2}
+.pad .c{grid-area:2/2;font-size:15px;font-family:"Noto Sans",sans-serif}
+.help{font-size:14px;color:var(--muted);text-align:center;margin:10px 0 0}
+.legend{display:grid;gap:10px;font-weight:600}.legend div{display:flex;align-items:center;gap:12px}
+.legend svg{width:34px;height:34px;flex:none}
+.note{font-size:13px;color:var(--muted);text-align:center;margin:16px 0 0}
+@media(max-width:860px){.game{grid-template-columns:minmax(0,1fr)}.stage{width:min(100%,calc((100vh - 230px) * 19 / 21))}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Αϊ-Βασίλης και Καλικάντζαροι</h1>
+  <p class="sub">Φάε όλους τους κουραμπιέδες του λαβυρίνθου! Τα αναμμένα κεριά τρομάζουν τους καλικάντζαρους.</p>
+  <div class="tools" id="lvl" role="group" aria-label="Δυσκολία"></div>
+</div></header>
+
+<main class="band"><div class="wrap game">
+  <section class="card" aria-label="Παιχνίδι">
+    <div class="hud">
+      <div><span class="l">Πόντοι</span><span class="v" id="sc">0</span></div>
+      <div><span class="l">Ζωές</span><span class="v lives" id="lv"></span></div>
+      <div><span class="l">Πίστα</span><span class="v" id="lvn">1</span></div>
+      <div><span class="l">Ρεκόρ</span><span class="v" id="bs">0</span></div>
+    </div>
+    <div class="stage">
+      <canvas id="cv" aria-label="Λαβύρινθος με τον Αϊ-Βασίλη και τους καλικάντζαρους"></canvas>
+      <div class="over" id="ov"><div>
+        <h2 id="ot">Αϊ-Βασίλης και Καλικάντζαροι</h2>
+        <div class="big" id="ob" hidden></div>
+        <p id="op">Κινήσου με τα βελάκια του πληκτρολογίου, με τα κουμπιά δίπλα ή σέρνοντας το δάχτυλο. Φάε όλους τους κουραμπιέδες!</p>
+        <button class="btn" id="go">▶ Ξεκίνα</button>
+      </div></div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="card">
+      <h2 class="t">Χειριστήριο</h2>
+      <div class="pad" role="group" aria-label="Κατεύθυνση">
+        <button class="u" data-d="u" aria-label="Πάνω">↑</button>
+        <button class="l" data-d="l" aria-label="Αριστερά">←</button>
+        <button class="c" id="pz" aria-label="Παύση">❚❚</button>
+        <button class="r" data-d="r" aria-label="Δεξιά">→</button>
+        <button class="d" data-d="d" aria-label="Κάτω">↓</button>
+      </div>
+      <p class="help">Πληκτρολόγιο: βελάκια ή W A S D · Παύση: P</p>
+    </div>
+    <div class="card legend" aria-label="Υπόμνημα">
+      <div><svg viewBox="0 0 40 40"><circle cx="20" cy="22" r="9" fill="#fffaf0"/><circle cx="17" cy="19" r="2" fill="#fff"/></svg>Κουραμπιές · 10 πόντοι</div>
+      <div><svg viewBox="0 0 40 40"><rect x="15" y="16" width="10" height="20" rx="2" fill="#c8102e"/><ellipse cx="20" cy="11" rx="5" ry="8" fill="#ffd34d"/></svg>Κερί · 50 πόντοι και οι καλικάντζαροι φοβούνται</div>
+      <div><svg viewBox="0 0 40 40"><circle cx="20" cy="22" r="13" fill="#3d6fd6"/><circle cx="15" cy="20" r="3" fill="#fff"/><circle cx="25" cy="20" r="3" fill="#fff"/></svg>Φοβισμένος καλικάντζαρος · πιάσ' τον για 200+</div>
+      <div><svg viewBox="0 0 40 40"><rect x="9" y="16" width="22" height="18" rx="2" fill="#2a7de1"/><rect x="18" y="12" width="4" height="22" fill="#f2c14e"/><rect x="7" y="12" width="26" height="6" rx="2" fill="#3d8ff0"/></svg>Δώρο-έκπληξη · 500 πόντοι</div>
+    </div>
+  </aside>
+</div>
+<p class="note">Πρωτότυπο παιχνίδι λαβυρίνθου εμπνευσμένο από τα κλασικά arcade. Οι καλικάντζαροι προέρχονται από την ελληνική λαϊκή παράδοση του Δωδεκαημέρου.</p>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+/* Λαβύρινθος: # τοίχος, . κουραμπιές, o κερί, P αρχή παίκτη, G σπιτάκι καλικάντζαρων, - πόρτα */
+const MAP=[
+'###################',
+'#........#........#',
+'#o##.###.#.###.##o#',
+'#.................#',
+'#.##.#.#####.#.##.#',
+'#....#...#...#....#',
+'####.### # ###.####',
+'   #.#       #.#   ',
+'####.# ##-## #.####',
+'    .  #GGG#  .    ',
+'####.# ##### #.####',
+'   #.#       #.#   ',
+'####.# ##### #.####',
+'#........#........#',
+'#.##.###.#.###.##.#',
+'#o.#.....P.....#.o#',
+'##.#.#.#####.#.#.##',
+'#....#...#...#....#',
+'#.######.#.######.#',
+'#.................#',
+'###################'];
+const COLS=19,ROWS=21;
+const LEVELS=[{n:'Εύκολο',ps:6.2,gs:4.6,fear:9},{n:'Μέτριο',ps:6.5,gs:5.6,fear:7},{n:'Δύσκολο',ps:6.8,gs:6.4,fear:5}];
+const D={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]},OPP={u:'d',d:'u',l:'r',r:'l'};
+const GOB=[{c:'#b5432f',home:[9,9],corner:[17,1]},{c:'#8e3fbf',home:[8,9],corner:[1,1]},{c:'#2f8f5b',home:[10,9],corner:[17,19]},{c:'#d9822b',home:[9,9],corner:[1,19]}];
+let diff=0,grid,dots,start,pl,gobs,phase='ready',score=0,lives=3,level=1,fearT=0,combo=0,modeT=0,timer=0,eaten=0,gift=null,pops=[],flash=0,sound=true,actx=null,waka=0,chew=0;
+let best=[0,0,0];try{best=JSON.parse(localStorage.getItem('kalik-best')||'[0,0,0]')}catch(e){}
+const cv=$('cv'),g=cv.getContext('2d');let T=20,dpr=1;
+
+function chips(){
+  const lock=phase!=='ready'&&phase!=='over';
+  $('lvl').innerHTML='<span style="font-weight:600;font-size:15px;margin-right:4px">Δυσκολία:</span>'+LEVELS.map((L,i)=>`<button class="chip" aria-pressed="${i===diff}"${lock?' disabled':''}>${L.n}</button>`).join('')+`<button class="chip" id="snd" aria-pressed="${sound}">♪ Ήχος: ${sound?'Ναι':'Όχι'}</button>`;
+  $('lvl').querySelectorAll('.chip').forEach((b,i)=>b.onclick=i<LEVELS.length?()=>{diff=i;chips();hud()}:()=>{sound=!sound;chips()});
+}
+function hud(){$('sc').textContent=score;$('lv').textContent='♥'.repeat(Math.max(0,lives));$('lvn').textContent=level;$('bs').textContent=best[diff]}
+
+function fit(){const r=cv.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);T=cv.width/COLS}
+const ro=new ResizeObserver(fit);ro.observe(cv);
+
+function initMap(){grid=MAP.map(r=>r.split(''));dots=0;grid.forEach((r,y)=>r.forEach((c,x)=>{if(c==='.'||c==='o')dots++;if(c==='P'){start=[x,y];r[x]=' '}}));eaten=0;gift=null}
+const wrap=x=>(x+COLS)%COLS;
+function walk(x,y,who){x=wrap(x);if(y<0||y>=ROWS)return false;const c=grid[y][x];if(c==='#')return false;if(c==='-'||c==='G')return who==='eyes';return true}
+function resetActors(){
+  pl={tx:start[0],ty:start[1],nx:start[0],ny:start[1],p:0,dir:'l',next:'l',moving:false,mouth:0};
+  const L=LEVELS[diff];
+  gobs=GOB.map((o,i)=>({...o,i,tx:9,ty:9,nx:9,ny:9,p:0,dir:'l',state:i===0?'out':'home',rel:[0,2,5,8][i]/(1+level*.1),scared:false,eyesT:0}));
+  gobs[0].tx=gobs[0].nx=9;gobs[0].ty=gobs[0].ny=7;
+  fearT=0;modeT=0;
+}
+function pos(e){const [dx,dy]=D[e.dir];let x=e.tx+(e.nx!==e.tx||e.ny!==e.ty?dx*e.p:0),y=e.ty+(e.nx!==e.tx||e.ny!==e.ty?dy*e.p:0);if(x<-.5)x+=COLS;if(x>COLS-.5)x-=COLS;return [x,y]}
+
+function newGame(){score=0;lives=3;level=1;initMap();resetActors();ready()}
+function ready(){phase='get';timer=1.6;$('ov').hidden=true;chips();hud()}
+function speeds(){const L=LEVELS[diff],k=1+Math.min(level-1,6)*.05;return {p:L.ps*k,g:L.gs*k}}
+
+function tryMove(){
+  for(const d of [pl.next,pl.dir]){if(!d)continue;const [dx,dy]=D[d];
+    if(walk(pl.tx+dx,pl.ty+dy,'p')){pl.dir=d;pl.nx=wrap(pl.tx+dx);pl.ny=pl.ty+dy;pl.moving=true;return}}
+  pl.moving=false;pl.nx=pl.tx;pl.ny=pl.ty;
+}
+function eat(){
+  const c=grid[pl.ty][pl.tx];
+  if(c==='.'){grid[pl.ty][pl.tx]=' ';score+=10;dots--;eaten++;chew=.25;if((waka^=1))beep([520],.05,'triangle',.04);else beep([400],.05,'triangle',.04)}
+  else if(c==='o'){grid[pl.ty][pl.tx]=' ';score+=50;dots--;fearT=LEVELS[diff].fear*Math.max(.45,1-(level-1)*.1);combo=0;
+    gobs.forEach(o=>{if(o.state!=='eyes'){o.scared=true;if(o.state==='out'&&o.p>0){[o.tx,o.ty,o.nx,o.ny]=[o.nx,o.ny,o.tx,o.ty];o.p=1-o.p;o.dir=OPP[o.dir]}}});
+    beep([300,450,600],.08,'square',.04)}
+  if(eaten===70&&!gift)gift={x:start[0],y:start[1],t:10};
+  if(gift&&gift.x===pl.tx&&gift.y===pl.ty){score+=500;pops.push({x:gift.x,y:gift.y,t:'500',l:1.2});gift=null;beep([660,880,1100],.08,'triangle')}
+  if(score>best[diff]){best[diff]=score;try{localStorage.setItem('kalik-best',JSON.stringify(best))}catch(e){}}
+  hud();
+  if(dots<=0){phase='clear';timer=2;beep([523,659,784,1047,1319],.12,'triangle')}
+}
+function upPlayer(dt){
+  if(pl.moving&&pl.next===OPP[pl.dir]){[pl.tx,pl.ty,pl.nx,pl.ny]=[pl.nx,pl.ny,pl.tx,pl.ty];pl.p=1-pl.p;pl.dir=pl.next}
+  if(!pl.moving){tryMove();if(!pl.moving)return}
+  pl.p+=speeds().p*dt;pl.mouth+=dt*12;
+  while(pl.p>=1&&phase==='play'){const over=pl.p-1;pl.tx=pl.nx;pl.ty=pl.ny;pl.p=0;eat();if(phase!=='play')return;tryMove();if(!pl.moving)return;pl.p=over}
+}
+function target(o){
+  if(o.state==='eyes')return [9,9];
+  const scatter=modeT%27<6;
+  if(scatter)return o.corner;
+  const [dx,dy]=D[pl.dir];
+  if(o.i===0)return [pl.tx,pl.ty];
+  if(o.i===1)return [pl.tx+dx*4,pl.ty+dy*4];
+  if(o.i===2){const d=Math.hypot(o.tx-pl.tx,o.ty-pl.ty);return d>7?[pl.tx,pl.ty]:o.corner}
+  return [pl.tx-dx*3,pl.ty-dy*3];
+}
+function choose(o){
+  const who=o.state==='eyes'?'eyes':'g';
+  let opts=['u','l','d','r'].filter(d=>d!==OPP[o.dir]&&walk(o.tx+D[d][0],o.ty+D[d][1],who));
+  if(!opts.length)opts=[OPP[o.dir]];
+  let d;
+  if(o.scared&&o.state==='out')d=opts[Math.floor(Math.random()*opts.length)];
+  else{const [tx,ty]=target(o);let bd=1e9;for(const k of opts){const nx=o.tx+D[k][0],ny=o.ty+D[k][1],dd=(nx-tx)**2+(ny-ty)**2;if(dd<bd){bd=dd;d=k}}}
+  o.dir=d;o.nx=wrap(o.tx+D[d][0]);o.ny=o.ty+D[d][1];
+}
+function upGob(o,dt){
+  if(o.state==='home'){o.rel-=dt;if(o.rel<=0){o.state='out';o.tx=o.nx=9;o.ty=o.ny=7;o.p=0;o.dir='l';choose(o)}return}
+  if(o.state==='eyes'){o.eyesT+=dt;if(o.eyesT>9){toHome(o);return}}
+  if(o.tx===o.nx&&o.ty===o.ny)choose(o);
+  const s=speeds().g*(o.state==='eyes'?2.2:o.scared?.55:1)*(o.ty===9&&(o.tx<5||o.tx>13)?.6:1);
+  o.p+=s*dt;
+  while(o.p>=1){const over=o.p-1;o.tx=o.nx;o.ty=o.ny;o.p=0;
+    if(o.state==='eyes'&&o.tx===9&&o.ty>=8){toHome(o);return}
+    choose(o);o.p=over}
+}
+function toHome(o){o.state='home';o.rel=1.5;o.scared=false;o.eyesT=0;o.tx=o.nx=o.home[0];o.ty=o.ny=9;o.p=0}
+function collide(){
+  const [px,py]=pos(pl);
+  for(const o of gobs){if(o.state!=='out')continue;const [gx,gy]=pos(o);let dx=Math.abs(px-gx);dx=Math.min(dx,COLS-dx);
+    if(dx<.6&&Math.abs(py-gy)<.6){
+      if(o.scared){o.scared=false;o.state='eyes';o.eyesT=0;combo++;const pts=200*2**(combo-1);score+=pts;pops.push({x:gx,y:gy,t:String(pts),l:1.2});beep([880,1320],.07,'square',.05);hud()}
+      else{phase='dying';timer=1.6;lives--;hud();beep([600,500,400,300,200],.14,'sawtooth',.05);return}
+    }}
+}
+
+function update(dt){
+  pops=pops.filter(p=>(p.l-=dt)>0);chew=Math.max(0,chew-dt);
+  if(phase==='get'){timer-=dt;if(timer<=0)phase='play';return}
+  if(phase==='dying'){timer-=dt;if(timer<=0){if(lives<=0)over();else{resetActors();ready()}}return}
+  if(phase==='clear'){timer-=dt;flash+=dt;if(timer<=0){level++;initMap();resetActors();flash=0;ready()}return}
+  if(phase!=='play')return;
+  modeT+=dt;if(fearT>0){fearT-=dt;if(fearT<=0)gobs.forEach(o=>o.scared=false)}
+  if(gift&&(gift.t-=dt)<=0)gift=null;
+  upPlayer(dt);if(phase!=='play')return;collide();if(phase!=='play')return;
+  gobs.forEach(o=>upGob(o,dt));collide();
+}
+function over(){
+  phase='over';chips();
+  $('ot').textContent='Τέλος παιχνιδιού!';$('ob').hidden=false;$('ob').textContent=score+' πόντοι';
+  $('op').textContent=score>=best[diff]&&score>0?'Νέο ρεκόρ! Οι καλικάντζαροι δεν σε σταματούν!':`Έφτασες στην πίστα ${level}. Δοκίμασε ξανά!`;
+  $('go').textContent='↻ Παίξε ξανά';$('ov').hidden=false;
+}
+function pause(){
+  if(phase==='play'){phase='pause';$('ot').textContent='Παύση';$('ob').hidden=true;$('op').textContent='Πάτησε «Συνέχεια» όταν είσαι έτοιμος/η.';$('go').textContent='▶ Συνέχεια';$('ov').hidden=false}
+  else if(phase==='pause'){phase='play';$('ov').hidden=true}
+}
+
+/* ---------- Σχεδίαση ---------- */
+const BUL=['#ff4d4d','#ffd34d','#4dc3ff','#ff8ae2','#7dff8a'];
+function drawMaze(){
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+    const c=grid[y][x];
+    if(c==='#'){
+      const inner=(xx,yy)=>xx<0||yy<0||xx>=COLS||yy>=ROWS||grid[yy][xx]==='#'||MAP[yy][xx]===' '&&(yy===7||yy===11)&&(xx<3||xx>15);
+      g.fillStyle=flash>0&&Math.floor(flash*6)%2?'#e8f4ff':'#145c3a';g.fillRect(x,y,1,1);
+      g.strokeStyle='#2fae6a';g.lineWidth=.08;g.beginPath();
+      if(!inner(x,y-1)){g.moveTo(x,y+.04);g.lineTo(x+1,y+.04)}if(!inner(x,y+1)){g.moveTo(x,y+.96);g.lineTo(x+1,y+.96)}
+      if(!inner(x-1,y)){g.moveTo(x+.04,y);g.lineTo(x+.04,y+1)}if(!inner(x+1,y)){g.moveTo(x+.96,y);g.lineTo(x+.96,y+1)}g.stroke();
+      if((x*7+y*3)%4===0){g.fillStyle=BUL[(x+y+Math.floor(performance.now()/600))%5];g.beginPath();g.arc(x+.5,y+.5,.12,0,7);g.fill()}
+    }else if(c==='-'){g.fillStyle='#f2c14e';g.fillRect(x,y+.42,1,.16)}
+    else if(c==='.'){g.fillStyle='#fffaf0';g.beginPath();g.arc(x+.5,y+.5,.13,0,7);g.fill()}
+    else if(c==='o'){const f=Math.sin(performance.now()/120+x)*.05;g.fillStyle='#c8102e';g.fillRect(x+.4,y+.45,.2,.42);g.fillStyle='#ffd34d';g.beginPath();g.ellipse(x+.5,y+.32,.1+f,.17,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.ellipse(x+.5,y+.36,.04,.07,0,0,7);g.fill()}
+  }
+  if(gift){const {x,y}=gift;g.fillStyle='#2a7de1';g.fillRect(x+.2,y+.35,.6,.5);g.fillStyle='#3d8ff0';g.fillRect(x+.15,y+.25,.7,.16);g.fillStyle='#f2c14e';g.fillRect(x+.45,y+.25,.1,.6)}
+}
+function drawSanta(){
+  let [x,y]=pos(pl);x+=.5;y+=.5;const [dx,dy]=D[pl.dir];
+  g.save();g.translate(x,y);
+  if(phase==='dying'){const k=Math.max(0,timer/1.6);g.rotate((1-k)*10);g.scale(k,k)}
+  g.fillStyle='#f6c9a0';g.beginPath();g.arc(0,0,.4,0,7);g.fill();
+  g.fillStyle='#fff';g.beginPath();g.arc(0,.05,.4,0,Math.PI);g.fill();
+  const m=(Math.sin(pl.mouth)+1)/2*(pl.moving?1:.3);
+  g.fillStyle='#7a1020';g.beginPath();g.ellipse(dx*.08,.14+dy*.05,.12,.04+m*.08,0,0,7);g.fill();
+  g.fillStyle='#222';g.beginPath();g.arc(-.13+dx*.08,-.08+dy*.06,.05,0,7);g.arc(.13+dx*.08,-.08+dy*.06,.05,0,7);g.fill();
+  g.fillStyle='#c8102e';g.beginPath();g.moveTo(-.4,-.2);g.quadraticCurveTo(-dx*.1,-.75,.25-dx*.6,-.55);g.lineTo(.4,-.2);g.fill();
+  g.fillStyle='#fff';g.fillRect(-.42,-.27,.84,.12);g.beginPath();g.arc(.25-dx*.6,-.55,.09,0,7);g.fill();
+  g.restore();
+}
+function drawGob(o){
+  let x,y;if(o.state==='home'){x=o.home[0];y=9+Math.sin(performance.now()/250+o.i)*.15}else[x,y]=pos(o);
+  x+=.5;y+=.5;const [dx,dy]=D[o.dir];
+  g.save();g.translate(x,y);
+  const blink=o.scared&&fearT<2&&Math.floor(fearT*6)%2;
+  if(o.state!=='eyes'){
+    const body=o.scared?(blink?'#f2f2f2':'#3d6fd6'):o.c;
+    g.fillStyle=body;g.beginPath();g.moveTo(-.28,-.22);g.lineTo(-.38,-.5);g.lineTo(-.12,-.32);g.lineTo(.12,-.32);g.lineTo(.38,-.5);g.lineTo(.28,-.22);g.fill();
+    g.beginPath();g.moveTo(-.34,0);g.lineTo(-.5,-.12);g.lineTo(-.38,.12);g.moveTo(.34,0);g.lineTo(.5,-.12);g.lineTo(.38,.12);g.fill();
+    g.beginPath();g.ellipse(0,.04,.36,.4,0,0,7);g.fill();
+    g.fillStyle=o.scared?'#fff':'#2b1408';
+    if(o.scared){g.lineWidth=.05;g.strokeStyle=blink?'#c8102e':'#fff';g.beginPath();g.moveTo(-.18,.2);for(let i=1;i<=6;i++)g.lineTo(-.18+i*.06,.2+(i%2?-.05:.05));g.stroke()}
+    else{g.beginPath();g.moveTo(-.16,.16);g.lineTo(.16,.16);g.lineTo(0,.26);g.fill();g.fillStyle='#fff';g.fillRect(-.1,.16,.06,.05);g.fillRect(.04,.16,.06,.05)}
+  }
+  if(!o.scared||o.state==='eyes'){g.fillStyle='#fff';g.beginPath();g.ellipse(-.13,-.08,.1,.12,0,0,7);g.ellipse(.13,-.08,.1,.12,0,0,7);g.fill();
+    g.fillStyle='#111';g.beginPath();g.arc(-.13+dx*.05,-.08+dy*.05,.05,0,7);g.arc(.13+dx*.05,-.08+dy*.05,.05,0,7);g.fill()}
+  else{g.fillStyle='#fff';g.beginPath();g.arc(-.12,-.06,.05,0,7);g.arc(.12,-.06,.05,0,7);g.fill()}
+  g.restore();
+}
+function draw(){
+  g.setTransform(1,0,0,1,0,0);g.fillStyle='#0b1d3a';g.fillRect(0,0,cv.width,cv.height);
+  if(!grid)return;
+  g.setTransform(T,0,0,T,0,0);
+  drawMaze();
+  if(phase!=='dying'||timer<1.6)gobs.forEach(o=>{if(phase!=='dying')drawGob(o)});
+  drawSanta();
+  g.textAlign='center';g.textBaseline='middle';
+  for(const p of pops){g.globalAlpha=Math.min(1,p.l);g.fillStyle='#f2c14e';g.font='700 .6px Comfortaa, sans-serif';g.fillText(p.t,p.x+.5,p.y+.5-(1.2-p.l)*.6)}g.globalAlpha=1;
+  if(phase==='get'||phase==='clear'){g.font='700 1px Comfortaa, sans-serif';g.fillStyle='#f2c14e';g.strokeStyle='#0b1d3a';g.lineWidth=.2;
+    const t=phase==='get'?(level>1&&timer>1.2?`Πίστα ${level}`:'Έτοιμοι!'):'Μπράβο!';g.strokeText(t,9.5,11.5);g.fillText(t,9.5,11.5)}
+}
+let last=0;function loop(t){const dt=Math.min(.04,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(loop)}
+
+/* ---------- Χειρισμός ---------- */
+const KEYS={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r',w:'u',s:'d',a:'l',d:'r',W:'u',S:'d',A:'l',D:'r'};
+addEventListener('keydown',e=>{
+  if(KEYS[e.key]&&(phase==='play'||phase==='get')){pl.next=KEYS[e.key];e.preventDefault()}
+  else if((e.key==='p'||e.key==='P'||e.key===' ')&&(phase==='play'||phase==='pause')){pause();e.preventDefault()}
+});
+document.querySelectorAll('.pad [data-d]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();if(pl)pl.next=b.dataset.d}));
+$('pz').onclick=pause;
+let sw=null;
+cv.addEventListener('pointerdown',e=>{sw=[e.clientX,e.clientY]});
+cv.addEventListener('pointermove',e=>{if(!sw||!pl)return;const dx=e.clientX-sw[0],dy=e.clientY-sw[1];
+  if(Math.hypot(dx,dy)>24){pl.next=Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u');sw=[e.clientX,e.clientY]}});
+addEventListener('pointerup',()=>sw=null);
+$('go').onclick=()=>{if(phase==='pause')pause();else{newGame();beep([523,659,784],.1,'triangle');try{cv.closest('.card').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase==='play')pause()});
+
+function beep(freqs,dur,type,vol=.06){
+  if(!sound)return;
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
+    freqs.forEach((f,i)=>{const o=actx.createOscillator(),gn=actx.createGain(),t=actx.currentTime+i*dur;
+      o.type=type;o.frequency.value=f;gn.gain.setValueAtTime(vol,t);gn.gain.exponentialRampToValueAtTime(.0001,t+dur*.95);
+      o.connect(gn).connect(actx.destination);o.start(t);o.stop(t+dur)})}catch(e){}
+}
+
+initMap();resetActors();chips();hud();fit();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

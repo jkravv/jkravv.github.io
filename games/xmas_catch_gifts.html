@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Μάζεψε τα Δώρα</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: γρήγορο, χαρούμενο παιχνίδι αντανακλαστικών για παιδιά
+   IDEA: χριστουγεννιάτικη νύχτα στο χωριό· δώρα πέφτουν από τον ουρανό
+   PICTURE: ο Αϊ-Βασίλης με ανοιχτό σάκο, σπίτια με φωτισμένα παράθυρα, χιόνι
+   COLOUR and TYPE: κόκκινο γιορτής, πράσινο έλατου, χρυσό αστεριού · Comfortaa + Noto Sans
+   LAYOUT: κόκκινη μπάρα με επιλογές, μεγάλη οθόνη παιχνιδιού, ενδείξεις και υπόμνημα από κάτω */
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f7f3,#0b261d);--panel:light-dark(#ffffff,#11392c);--ink:light-dark(#10291f,#f1f7f3);
+--muted:light-dark(#4a6156,#b5ccc0);--hdr:light-dark(#b3122e,#6e0b1e);--red:light-dark(#c8102e,#ff5a68);
+--green:light-dark(#17703f,#36c47b);--gold:light-dark(#9a6b00,#f2c14e);--line:light-dark(#d3e1d8,#255541)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}.wrap{max-width:1100px;margin:0 auto}
+header.band{background:var(--hdr);color:#fff;padding-bottom:22px}
+h1{font:700 clamp(28px,4.4vw,46px)/1.05 Comfortaa,sans-serif;margin:0 0 6px;text-wrap:balance}
+.sub{margin:0 0 18px;font-size:17px;opacity:.92}
+.tools{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:center}
+.grp{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.grp>span{font-weight:600;font-size:15px;margin-right:4px}
+.chip{font:600 15px "Noto Sans",sans-serif;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.1);color:#fff;cursor:pointer}
+.chip[aria-pressed=true]{background:#fff;color:#8f0e25;border-color:#fff}
+.chip:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.08);padding:clamp(10px,1.4vw,16px)}
+.hud{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 22px;padding:6px 8px 12px}
+.hud .v{font:700 clamp(22px,3vw,30px)/1 Comfortaa,sans-serif}
+.hud .l{font-size:13px;color:var(--muted);display:block}
+.hearts{display:flex;gap:4px;font-size:clamp(22px,3vw,30px);line-height:1;color:var(--red)}.hearts .off{opacity:.2}
+.stage{position:relative;aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:#0d2340}
+#game{position:absolute;inset:0;width:100%;height:100%;cursor:none;touch-action:none}
+.over{position:absolute;inset:0;display:grid;place-items:center;background:rgba(6,18,36,.55);padding:16px;text-align:center;color:#fff}
+.over[hidden]{display:none}
+.over h2{font:700 clamp(26px,4.2vw,42px)/1.1 Comfortaa,sans-serif;margin:0 0 10px}
+.over p{margin:0 auto 18px;max-width:520px;font-size:clamp(15px,2vw,18px)}
+.over .big{font:700 clamp(40px,7vw,72px)/1 Comfortaa,sans-serif;color:#f2c14e;margin:6px 0 10px}
+.btn{font:700 18px "Noto Sans",sans-serif;min-height:54px;padding:12px 28px;border-radius:16px;border:0;background:#17703f;color:#fff;cursor:pointer;box-shadow:0 4px 0 #0d4a29}
+.btn:hover{background:#1d8a4e}
+.btn.sm{font-size:15px;min-height:44px;padding:8px 16px;background:transparent;color:var(--green);border:2px solid var(--green);box-shadow:none}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;padding:14px 8px 4px;font-weight:600}
+.legend span{display:flex;align-items:center;gap:8px}.legend svg{width:30px;height:30px}
+.note{font-size:13px;color:var(--muted);text-align:center;margin:16px 0 0}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Μάζεψε τα Δώρα!</h1>
+  <p class="sub">Κούνησε το ποντίκι για να κινήσεις τον Αϊ-Βασίλη. Πιάσε τα δώρα με τον σάκο και πρόσεξε τις χιονόμπαλες!</p>
+  <div class="tools">
+    <div class="grp" id="lvl" role="group" aria-label="Δυσκολία"><span>Δυσκολία:</span></div>
+    <div class="grp"><button class="chip" id="snd" aria-pressed="true">♪ Ήχος: Ναι</button></div>
+  </div>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <section class="card" aria-label="Παιχνίδι">
+    <div class="hud">
+      <div><span class="l">Πόντοι</span><span class="v" id="sc">0</span></div>
+      <div><span class="l">Ζωές</span><span class="hearts" id="lv" aria-live="polite"></span></div>
+      <div><span class="l">Χρόνος</span><span class="v" id="tm">60</span></div>
+      <div><span class="l">Ρεκόρ</span><span class="v" id="bs">0</span></div>
+      <button class="btn sm" id="pz" disabled>❚❚ Παύση</button>
+    </div>
+    <div class="stage">
+      <canvas id="game" aria-label="Οθόνη παιχνιδιού: ο Αϊ-Βασίλης μαζεύει δώρα"></canvas>
+      <div class="over" id="ov"><div>
+        <h2 id="ot">Έτοιμοι;</h2>
+        <div class="big" id="ob" hidden></div>
+        <p id="op">Κούνησε το ποντίκι δεξιά-αριστερά για να πιάνεις τα δώρα. Έχεις 60 δευτερόλεπτα και 3 ζωές!</p>
+        <button class="btn" id="go">▶ Ξεκίνα</button>
+      </div></div>
+    </div>
+    <div class="legend" aria-label="Υπόμνημα">
+      <span><svg viewBox="0 0 40 40"><rect x="7" y="14" width="26" height="22" rx="3" fill="#c8102e"/><rect x="5" y="10" width="30" height="7" rx="2" fill="#e0203f"/><rect x="17" y="10" width="6" height="26" fill="#f2c14e"/></svg>Δώρο +1</span>
+      <span><svg viewBox="0 0 40 40"><polygon points="20,3 25,15 38,15 28,23 32,36 20,28 8,36 12,23 2,15 15,15" fill="#f2c14e"/></svg>Αστέρι +5</span>
+      <span><svg viewBox="0 0 40 40"><path d="M20 35 C2 22 4 8 13 8 C17 8 19 11 20 13 C21 11 23 8 27 8 C36 8 38 22 20 35Z" fill="#e83e8c"/></svg>Καρδιά +1 ζωή</span>
+      <span><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="#eef4f8" stroke="#9fb4c4" stroke-width="2"/><circle cx="15" cy="15" r="4" fill="#fff"/></svg>Χιονόμπαλα −1 ζωή</span>
+    </div>
+  </section>
+  <p class="note">Όσο περνά ο χρόνος, τα δώρα πέφτουν πιο γρήγορα. Λειτουργεί με ποντίκι και με άγγιγμα σε tablet ή διαδραστικό πίνακα.</p>
+</div></main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+/* Ρυθμίσεις δυσκολίας: ταχύτητα πτώσης (px/δευτ.), κάθε πόσο πέφτει αντικείμενο, πιθανότητα χιονόμπαλας */
+const LEVELS=[
+ {n:'Εύκολο',min:110,max:170,every:.95,snow:.14},
+ {n:'Μέτριο',min:160,max:230,every:.75,snow:.24},
+ {n:'Δύσκολο',min:210,max:300,every:.58,snow:.32}];
+const TIME=60,W=800,H=500,SY=410;
+let lvl=0,phase='ready',score=0,lives=3,time=TIME,spawn=0,elapsed=0,items=[],floats=[],flakes=[],sparks=[];
+let santa={x:400,tx:400,hit:0},sound=true,actx=null,last=0,shake=0;
+let best=[0,0,0];try{best=JSON.parse(localStorage.getItem('dora-best')||'[0,0,0]')}catch(e){}
+const cv=$('game'),g=cv.getContext('2d'),bg=document.createElement('canvas');let sc=1;
+
+function chips(){
+  $('lvl').innerHTML='<span>Δυσκολία:</span>'+LEVELS.map((L,i)=>`<button class="chip" aria-pressed="${i===lvl}"${phase==='play'||phase==='pause'?' disabled':''}>${L.n}</button>`).join('');
+  $('lvl').querySelectorAll('.chip').forEach((b,i)=>b.onclick=()=>{lvl=i;chips();hud()});
+}
+function hud(){
+  $('sc').textContent=score;$('tm').textContent=Math.ceil(time);$('bs').textContent=best[lvl];
+  $('lv').innerHTML=[0,1,2].map(i=>`<span class="${i<lives?'':'off'}">♥</span>`).join('');
+  $('lv').setAttribute('aria-label',`${lives} ζωές`);
+}
+
+function fit(){
+  const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);
+  cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);sc=cv.width/W;
+  bg.width=cv.width;bg.height=cv.height;drawBg();
+}
+const ro=new ResizeObserver(fit);ro.observe(cv);
+
+function drawBg(){
+  const b=bg.getContext('2d');b.setTransform(sc,0,0,sc,0,0);
+  const sky=b.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#0b1d3a');sky.addColorStop(1,'#2a5a86');b.fillStyle=sky;b.fillRect(0,0,W,H);
+  b.fillStyle='#fdf6d8';b.beginPath();b.arc(680,70,32,0,7);b.fill();b.fillStyle='#2a4a70';b.beginPath();b.arc(694,62,30,0,7);b.fill();
+  b.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<50;i++){const x=(i*157)%W,y=(i*89)%220;b.fillRect(x,y,2,2)}
+  b.fillStyle='#1c3e60';b.beginPath();b.moveTo(0,360);b.quadraticCurveTo(200,300,420,350);b.quadraticCurveTo(620,300,800,340);b.lineTo(800,H);b.lineTo(0,H);b.fill();
+  [[60,330,90,70],[190,345,70,60],[560,335,100,75],[690,348,80,62]].forEach(([x,y,w,h])=>{
+    b.fillStyle='#5b3a2a';b.fillRect(x,y,w,h);b.fillStyle='#8f1b2c';b.beginPath();b.moveTo(x-10,y);b.lineTo(x+w/2,y-38);b.lineTo(x+w+10,y);b.fill();
+    b.fillStyle='#fff';b.beginPath();b.moveTo(x-10,y);b.lineTo(x+w/2,y-38);b.lineTo(x+w+10,y);b.lineTo(x+w+10,y-6);b.lineTo(x+w/2,y-44);b.lineTo(x-10,y-6);b.fill();
+    b.fillStyle='#ffd36b';b.fillRect(x+12,y+16,18,18);b.fillRect(x+w-30,y+16,18,18);
+  });
+  [[30,380],[150,372],[480,378],[640,384],[780,376]].forEach(([x,y])=>{b.fillStyle='#16553a';for(let k=0;k<3;k++){b.beginPath();b.moveTo(x,y-70+k*20);b.lineTo(x+22+k*6,y-30+k*20);b.lineTo(x-22-k*6,y-30+k*20);b.fill()}});
+  b.fillStyle='#f4f9fc';b.beginPath();b.moveTo(0,425);b.quadraticCurveTo(220,405,420,422);b.quadraticCurveTo(620,438,800,418);b.lineTo(800,H);b.lineTo(0,H);b.fill();
+  b.fillStyle='#dce9f1';b.fillRect(0,470,W,30);
+}
+flakes=Array.from({length:70},()=>({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.2,s:20+Math.random()*40,p:Math.random()*6}));
+
+function start(){
+  score=0;lives=3;time=TIME;spawn=.4;elapsed=0;items=[];floats=[];sparks=[];santa.hit=0;
+  phase='play';$('ov').hidden=true;$('pz').disabled=false;$('pz').textContent='❚❚ Παύση';chips();hud();
+  beep([523,659,784],.1,'triangle');
+}
+function pause(){
+  if(phase==='play'){phase='pause';$('ot').textContent='Παύση';$('ob').hidden=true;$('op').textContent='Πάρε μια ανάσα! Πάτησε «Συνέχεια» όταν είσαι έτοιμος/η.';$('go').textContent='▶ Συνέχεια';$('ov').hidden=false;$('pz').textContent='▶ Συνέχεια'}
+  else if(phase==='pause'){phase='play';$('ov').hidden=true;$('pz').textContent='❚❚ Παύση'}
+}
+function end(){
+  phase='over';$('pz').disabled=true;chips();
+  const rec=score>best[lvl];if(rec){best[lvl]=score;try{localStorage.setItem('dora-best',JSON.stringify(best))}catch(e){}}
+  hud();
+  $('ot').textContent=lives<=0?'Ωχ, οι χιονόμπαλες κέρδισαν!':'Τέλος χρόνου!';
+  $('ob').hidden=false;$('ob').textContent=score+(score===1?' πόντος':' πόντοι');
+  $('op').textContent=rec&&score>0?'Νέο ρεκόρ! Μπράβο, είσαι ο καλύτερος βοηθός του Αϊ-Βασίλη!':score>=40?'Φανταστικά! Ο σάκος γέμισε!':score>=15?'Πολύ καλά! Μπορείς να μαζέψεις κι άλλα;':'Καλή προσπάθεια! Δοκίμασε ξανά!';
+  $('go').textContent='↻ Παίξε ξανά';$('ov').hidden=false;
+  beep(rec?[523,659,784,1047]:[392,330,262],.15,'triangle');
+}
+$('go').onclick=()=>{phase==='pause'?pause():start()};
+$('pz').onclick=pause;
+$('snd').onclick=()=>{sound=!sound;$('snd').setAttribute('aria-pressed',sound);$('snd').textContent='♪ Ήχος: '+(sound?'Ναι':'Όχι')};
+cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();santa.tx=Math.max(50,Math.min(W-50,(e.clientX-r.left)/r.width*W))});
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();santa.tx=Math.max(50,Math.min(W-50,(e.clientX-r.left)/r.width*W))});
+
+const GC=[['#c8102e','#f2c14e'],['#2a7de1','#ffffff'],['#17903f','#c8102e'],['#9b30c8','#f2c14e'],['#ff7a1a','#ffffff']];
+function newItem(){
+  const L=LEVELS[lvl],ramp=1+elapsed/TIME*.6,roll=Math.random();
+  let t='gift';
+  if(roll<.06)t='star';else if(roll<.09&&lives<3)t='heart';else if(roll<.09+L.snow)t='snow';
+  items.push({t,x:40+Math.random()*(W-80),y:-30,v:(L.min+Math.random()*(L.max-L.min))*ramp,a:Math.random()*6,va:(Math.random()-.5)*3,c:GC[Math.floor(Math.random()*GC.length)]});
+}
+function floatTxt(x,y,txt,col){floats.push({x,y,txt,col,life:1})}
+
+function update(dt){
+  santa.x+=(santa.tx-santa.x)*Math.min(1,dt*14);
+  for(const f of flakes){f.y+=f.s*dt;f.p+=dt;f.x+=Math.sin(f.p)*.3;if(f.y>H){f.y=-4;f.x=Math.random()*W}}
+  floats=floats.filter(f=>(f.life-=dt*.9)>0);floats.forEach(f=>f.y-=40*dt);
+  sparks=sparks.filter(s=>(s.life-=dt*1.5)>0);sparks.forEach(s=>{s.x+=s.vx*dt;s.y+=s.vy*dt;s.vy+=300*dt});
+  if(shake>0)shake-=dt;if(santa.hit>0)santa.hit-=dt;
+  if(phase!=='play')return;
+  elapsed+=dt;time-=dt;
+  spawn-=dt;if(spawn<=0){newItem();spawn=LEVELS[lvl].every*(1-elapsed/TIME*.35)*(.7+Math.random()*.6)}
+  for(const it of items){
+    it.y+=it.v*dt;it.a+=it.va*dt;
+    if(!it.done&&it.y>SY-22&&it.y<SY+16&&Math.abs(it.x-santa.x)<62){
+      it.done=true;
+      if(it.t==='gift'){score++;floatTxt(it.x,SY-40,'+1','#f2c14e');beep([660,880],.06,'triangle')}
+      else if(it.t==='star'){score+=5;floatTxt(it.x,SY-40,'+5 ★','#f2c14e');beep([784,988,1319],.07,'triangle');
+        for(let i=0;i<24;i++)sparks.push({x:it.x,y:SY-20,vx:(Math.random()-.5)*300,vy:-Math.random()*300,life:1,c:'#f2c14e'})}
+      else if(it.t==='heart'){lives=Math.min(3,lives+1);floatTxt(it.x,SY-40,'+1 ♥','#ff7ab0');beep([600,900],.08,'sine')}
+      else{lives--;santa.hit=.6;shake=.3;floatTxt(it.x,SY-40,'Ουπς!','#ffffff');beep([200,150],.14,'square',.05)}
+    }
+  }
+  items=items.filter(it=>!it.done&&it.y<H+40);
+  if(lives<=0||time<=0){time=Math.max(0,time);hud();end();return}
+  hud();
+}
+
+function drawGift(it){g.save();g.translate(it.x,it.y);g.rotate(Math.sin(it.a)*.25);
+  g.fillStyle=it.c[0];g.fillRect(-18,-12,36,30);g.fillStyle=it.c[0];g.globalAlpha=.85;g.fillRect(-21,-18,42,9);g.globalAlpha=1;
+  g.fillStyle=it.c[1];g.fillRect(-4,-18,8,36);g.fillRect(-18,0,36,6);
+  g.beginPath();g.ellipse(-8,-21,8,5,-.4,0,7);g.ellipse(8,-21,8,5,.4,0,7);g.fill();g.restore()}
+function starPath(cx,cy,R,r){g.beginPath();for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,q=i%2?r:R;g.lineTo(cx+q*Math.cos(a),cy+q*Math.sin(a))}g.closePath()}
+function drawItem(it){
+  if(it.t==='gift')drawGift(it);
+  else if(it.t==='star'){g.save();g.translate(it.x,it.y);g.rotate(it.a*.5);g.shadowColor='#ffe08a';g.shadowBlur=18;g.fillStyle='#f2c14e';starPath(0,0,22,9);g.fill();g.restore()}
+  else if(it.t==='heart'){g.save();g.translate(it.x,it.y);g.fillStyle='#e83e8c';g.beginPath();g.moveTo(0,16);g.bezierCurveTo(-24,0,-16,-18,-6,-16);g.bezierCurveTo(-2,-15,0,-12,0,-9);g.bezierCurveTo(0,-12,2,-15,6,-16);g.bezierCurveTo(16,-18,24,0,0,16);g.fill();g.restore()}
+  else{g.fillStyle='#eef4f8';g.strokeStyle='#9fb4c4';g.lineWidth=2;g.beginPath();g.arc(it.x,it.y,17,0,7);g.fill();g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(it.x-5,it.y-6,5,0,7);g.fill()}
+}
+function drawSanta(){
+  const x=santa.x,y=SY;g.save();g.translate(x,y);
+  if(santa.hit>0)g.translate(Math.sin(santa.hit*60)*5,0);
+  g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse(0,62,62,8,0,0,7);g.fill();
+  g.fillStyle='#222';g.fillRect(-26,50,20,12);g.fillRect(6,50,20,12);
+  g.fillStyle=santa.hit>0?'#ff6f7d':'#c8102e';g.beginPath();g.ellipse(0,26,40,32,0,0,7);g.fill();
+  g.fillStyle='#222';g.fillRect(-40,30,80,9);g.fillStyle='#f2c14e';g.fillRect(-9,29,18,11);
+  g.fillStyle='#f6c9a0';g.beginPath();g.arc(0,-20,20,0,7);g.fill();
+  g.fillStyle='#fff';g.beginPath();g.moveTo(-21,-18);g.quadraticCurveTo(0,18,21,-18);g.quadraticCurveTo(0,-6,-21,-18);g.fill();
+  g.fillStyle='#e8a08a';g.beginPath();g.arc(0,-17,4,0,7);g.fill();
+  g.fillStyle='#222';g.beginPath();g.arc(-7,-25,2.4,0,7);g.arc(7,-25,2.4,0,7);g.fill();
+  g.fillStyle='#c8102e';g.beginPath();g.moveTo(-20,-32);g.quadraticCurveTo(6,-72,34,-48);g.lineTo(18,-34);g.fill();
+  g.fillStyle='#fff';g.fillRect(-23,-38,46,9);g.beginPath();g.arc(35,-48,7,0,7);g.fill();
+  g.fillStyle='#8a5a32';g.beginPath();g.moveTo(-58,-2);g.quadraticCurveTo(-62,40,-30,46);g.lineTo(30,46);g.quadraticCurveTo(62,40,58,-2);g.closePath();g.fill();
+  g.fillStyle='#5e3a1c';g.beginPath();g.ellipse(0,-2,58,12,0,0,7);g.fill();
+  g.fillStyle='#3b230f';g.beginPath();g.ellipse(0,-1,50,8,0,0,7);g.fill();
+  g.fillStyle='#c8102e';g.beginPath();g.arc(-52,8,9,0,7);g.arc(52,8,9,0,7);g.fill();
+  g.restore();
+}
+function draw(){
+  g.setTransform(1,0,0,1,0,0);g.drawImage(bg,0,0);
+  g.setTransform(sc,0,0,sc,0,0);
+  if(shake>0)g.translate((Math.random()-.5)*8,(Math.random()-.5)*8);
+  g.fillStyle='rgba(255,255,255,.85)';for(const f of flakes){g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill()}
+  items.forEach(drawItem);drawSanta();
+  for(const s of sparks){g.globalAlpha=s.life;g.fillStyle=s.c;g.fillRect(s.x,s.y,5,5)}g.globalAlpha=1;
+  g.textAlign='center';g.font='700 28px Comfortaa, sans-serif';
+  for(const f of floats){g.globalAlpha=Math.max(0,f.life);g.fillStyle=f.col;g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=4;g.strokeText(f.txt,f.x,f.y);g.fillText(f.txt,f.x,f.y)}
+  g.globalAlpha=1;
+}
+function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(loop)}
+
+function beep(freqs,dur,type,vol=.07){
+  if(!sound)return;
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
+    freqs.forEach((f,i)=>{const o=actx.createOscillator(),gn=actx.createGain(),t=actx.currentTime+i*dur;
+      o.type=type;o.frequency.value=f;gn.gain.setValueAtTime(vol,t);gn.gain.exponentialRampToValueAtTime(.0001,t+dur*.95);
+      o.connect(gn).connect(actx.destination);o.start(t);o.stop(t+dur)})}catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase==='play')pause()});
+
+chips();hud();fit();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

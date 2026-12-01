@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Χριστουγεννιάτικη Κρεμάλα</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ζεστό, παιχνιδιάρικο, σαν σχολική γιορτή
+   IDEA: χειμωνιάτικη κάρτα-παιχνίδι· ένας χιονάνθρωπος λιώνει σε κάθε λάθος
+   PICTURE: χιονισμένο τοπίο με χιονάνθρωπο, έλατα και αστέρι, λακκούβα που μεγαλώνει
+   COLOUR and TYPE: κόκκινο γιορτής, πράσινο έλατου, χρυσό αστεριού · Comfortaa + Noto Sans
+   LAYOUT: κόκκινη μπάρα με επιλογές, από κάτω σκηνή αριστερά και λέξη/πληκτρολόγιο δεξιά */
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f7f3,#0b261d);--panel:light-dark(#ffffff,#11392c);--ink:light-dark(#10291f,#f1f7f3);
+--muted:light-dark(#4a6156,#b5ccc0);--hdr:light-dark(#b3122e,#6e0b1e);--red:light-dark(#c8102e,#ff5a68);
+--green:light-dark(#17703f,#36c47b);--gold:light-dark(#9a6b00,#f2c14e);--line:light-dark(#d3e1d8,#255541);
+--key:light-dark(#ffffff,#174a39);--sky1:light-dark(#bfe0f0,#0d2340);--sky2:light-dark(#eaf5fa,#1d4a6e);
+--flake:light-dark(rgba(120,170,200,.55),rgba(255,255,255,.75))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#probe{color:var(--flake);display:none}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--hdr);color:#fff;padding-bottom:22px}
+h1{font:700 clamp(28px,4.4vw,46px)/1.05 Comfortaa,sans-serif;margin:0 0 6px;text-wrap:balance}
+.sub{margin:0 0 18px;font-size:17px;opacity:.92}
+.tools{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center}
+.grp{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grp>span{font-weight:600;font-size:15px;margin-right:4px}
+.chip{font:600 15px "Noto Sans",sans-serif;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.1);color:#fff;cursor:pointer}
+.chip[aria-pressed=true]{background:#fff;color:#8f0e25;border-color:#fff}
+.chip:hover{background:rgba(255,255,255,.22)}.chip[aria-pressed=true]:hover{background:#fff}
+button:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
+.game{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(16px,2.4vw,32px);align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.scene{overflow:hidden}.scene svg{display:block;width:100%;height:auto}
+.lives{display:flex;align-items:center;gap:10px;padding:14px 18px;font-weight:600}
+.dots{display:flex;gap:6px}.dot{width:18px;height:18px;border-radius:50%;background:var(--green)}
+.dot.lost{background:transparent;border:2px dashed var(--muted)}
+.play{padding:clamp(18px,2.4vw,30px)}
+.tag{display:inline-block;font-weight:700;font-size:15px;color:var(--red);border:2px solid var(--red);border-radius:999px;padding:3px 14px}
+.word{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 30px;margin:26px 0 18px;min-height:70px}
+.wg{display:flex;gap:clamp(4px,.8vw,10px)}
+.slot{width:clamp(22px,4.6vw,48px);height:clamp(36px,6vw,62px);border-bottom:4px solid var(--ink);display:grid;place-items:center;font:700 clamp(20px,4.4vw,40px)/1 Comfortaa,sans-serif}
+.slot.on{color:var(--green);animation:pop .35s ease}
+.slot.miss{color:var(--red);border-color:var(--red)}
+@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+.hintrow{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:center;margin-bottom:20px;min-height:48px}
+.hint{font-size:17px;color:var(--muted);text-align:center}
+.hint b{color:var(--ink)}
+.btn{font:700 16px "Noto Sans",sans-serif;min-height:48px;padding:10px 20px;border-radius:14px;border:2px solid var(--green);background:transparent;color:var(--green);cursor:pointer}
+.btn:hover{background:color-mix(in srgb,var(--green) 12%,transparent)}
+.btn.main{background:var(--green);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.keys{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(6px,.9vw,10px)}
+.k{position:relative;min-height:clamp(50px,6vw,62px);border-radius:14px;border:2px solid var(--line);background:var(--key);color:var(--ink);font:700 clamp(20px,2.6vw,28px)/1 Comfortaa,sans-serif;cursor:pointer;box-shadow:0 3px 0 var(--line);transition:transform .1s}
+.k:hover:not(:disabled){border-color:var(--gold);transform:translateY(-2px)}
+.k:active:not(:disabled){transform:translateY(2px);box-shadow:none}
+.k:disabled{cursor:default;box-shadow:none}
+.k.ok{background:var(--green);border-color:var(--green);color:#fff}
+.k.bad{background:color-mix(in srgb,var(--red) 16%,var(--key));border-color:var(--red);color:var(--red);opacity:.8}
+.k.ok::after,.k.bad::after{position:absolute;top:3px;right:6px;font:700 13px "Noto Sans",sans-serif}
+.k.ok::after{content:"✓"}.k.bad::after{content:"✗"}
+.k.idle{opacity:.5}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;margin-top:22px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px;color:var(--muted)}
+.stats b{color:var(--ink);font-size:18px}
+#parts>*,#melt{transition:opacity .5s,transform .6s;transform-box:fill-box;transform-origin:50% 100%}
+#parts>.gone{opacity:0;transform:translateY(30px) scale(.6)}
+#puddle{transition:transform .6s;transform-box:fill-box;transform-origin:center}
+.modal{position:fixed;inset:0;z-index:10;display:none;place-items:center;background:rgba(5,20,15,.55);padding:16px}
+.modal.show{display:grid}
+.box{background:var(--panel);color:var(--ink);border-radius:24px;padding:clamp(22px,4vw,38px);max-width:460px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.box h2{font:700 clamp(26px,4vw,34px)/1.1 Comfortaa,sans-serif;margin:0 0 10px}
+.box .big{font:700 clamp(24px,5vw,34px)/1.2 Comfortaa,sans-serif;color:var(--green);margin:12px 0 20px;letter-spacing:.06em}
+.box.lose .big{color:var(--red)}
+.note{font-size:13px;color:var(--muted);text-align:center;margin:18px 0 0}
+@media(max-width:860px){.game{grid-template-columns:minmax(0,1fr)}.scene svg{max-height:300px;margin:0 auto}}
+@media(max-width:520px){.keys{grid-template-columns:repeat(6,minmax(0,1fr))}.tools{gap:12px}.chip{padding:8px 12px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas><span id="probe"></span>
+<header class="band"><div class="wrap">
+  <h1>Χριστουγεννιάτικη Κρεμάλα</h1>
+  <p class="sub">Βρες τη λέξη πριν λιώσει ο χιονάνθρωπος! Διάλεξε γράμματα με το ποντίκι.</p>
+  <div class="tools">
+    <div class="grp" id="lvl" role="group" aria-label="Δυσκολία"><span>Δυσκολία:</span></div>
+    <div class="grp" id="cats" role="group" aria-label="Κατηγορία"><span>Κατηγορία:</span></div>
+    <div class="grp"><button class="chip" id="snd" aria-pressed="true">♪ Ήχος: Ναι</button></div>
+  </div>
+</div></header>
+
+<main class="band"><div class="wrap game">
+  <section class="card scene" aria-label="Χιονάνθρωπος">
+    <svg viewBox="0 0 300 320" role="img" aria-labelledby="sct"><title id="sct">Ο χιονάνθρωπος λιώνει σε κάθε λάθος</title>
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient>
+        <radialGradient id="sn" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c9dce8"/></radialGradient>
+        <g id="tree"><polygon points="0,-62 24,-22 -24,-22"/><polygon points="0,-44 30,0 -30,0"/><polygon points="0,-24 36,22 -36,22"/><rect x="-5" y="22" width="10" height="12" fill="#6b4226"/></g>
+      </defs>
+      <rect width="300" height="320" fill="url(#sky)"/>
+      <polygon points="42,28 47,40 60,41 50,49 53,62 42,55 31,62 34,49 24,41 37,40" fill="#f2c14e"/>
+      <use href="#tree" x="44" y="236" fill="#1d6b45"/><use href="#tree" x="262" y="226" fill="#17583a"/><use href="#tree" x="240" y="250" fill="#1f7a4d" transform="scale(1)"/>
+      <path d="M0 262 Q80 238 150 254 T300 248 V320 H0Z" fill="#f6fbfd"/>
+      <path d="M0 282 Q90 268 170 280 T300 276 V320 H0Z" fill="#e3eff6"/>
+      <ellipse id="puddle" cx="150" cy="292" rx="80" ry="11" fill="#8cc7e3" opacity=".85" style="transform:scaleX(.15)"/>
+      <g id="melt">
+        <circle cx="150" cy="245" r="48" fill="url(#sn)"/>
+        <circle cx="150" cy="180" r="36" fill="url(#sn)"/>
+        <circle cx="150" cy="168" r="3.6" fill="#2b2b2b"/><circle cx="150" cy="182" r="3.6" fill="#2b2b2b"/><circle cx="150" cy="196" r="3.6" fill="#2b2b2b"/>
+      </g>
+      <g id="parts">
+        <g id="p-hat"><path d="M124 104 Q146 52 190 70 L180 106Z" fill="#c8102e"/><rect x="118" y="98" width="66" height="13" rx="6" fill="#fff"/><circle cx="191" cy="70" r="8" fill="#fff"/></g>
+        <g id="p-scarf"><rect x="122" y="140" width="56" height="12" rx="6" fill="#c8102e"/><rect x="160" y="146" width="12" height="30" rx="5" fill="#a00d26"/></g>
+        <g id="p-arms" stroke="#6b4226" stroke-width="5" stroke-linecap="round" fill="none"><path d="M117 176 L80 150 M92 158 L84 144"/><path d="M183 176 L222 148 M210 156 L220 142"/></g>
+        <g id="p-nose"><polygon points="150,121 180,127 150,132" fill="#f08a24"/></g>
+        <g id="p-face" fill="#2b2b2b"><circle cx="140" cy="114" r="3.4"/><circle cx="160" cy="114" r="3.4"/><circle cx="138" cy="135" r="2"/><circle cx="144" cy="139" r="2"/><circle cx="150" cy="140" r="2"/><circle cx="156" cy="139" r="2"/><circle cx="162" cy="135" r="2"/></g>
+        <g id="p-head"><circle cx="150" cy="122" r="28" fill="url(#sn)"/></g>
+      </g>
+    </svg>
+    <div class="lives"><span>Ζωές:</span><div class="dots" id="dots"></div></div>
+  </section>
+
+  <section class="card play" aria-label="Παιχνίδι">
+    <span class="tag" id="tag">Κατηγορία</span>
+    <div class="word" id="word" aria-live="polite"></div>
+    <div class="hintrow">
+      <button class="btn" id="hb">Βοήθεια (κοστίζει 1 ζωή)</button>
+      <div class="hint" id="hint" aria-live="polite"></div>
+    </div>
+    <div class="keys" id="keys" role="group" aria-label="Γράμματα"></div>
+    <div class="foot">
+      <div class="stats" id="stats"></div>
+      <button class="btn main" id="nb">Νέα λέξη</button>
+    </div>
+  </section>
+</div>
+<p class="note">Οι λέξεις και οι κατηγορίες αλλάζουν εύκολα από τη λίστα στην αρχή του κώδικα.</p>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+  <div class="box" id="box"><h2 id="mt"></h2><p id="mm"></p><div class="big" id="mw"></div><button class="btn main" id="mb">Επόμενη λέξη</button></div>
+</div>
+
+<script>
+{
+/* ===================== ΛΙΣΤΑ ΛΕΞΕΩΝ =====================
+   Κάθε γραμμή: { w:'ΛΕΞΗ', c:'Κατηγορία', h:'Βοήθεια', d:1 }
+   w = η λέξη με ΚΕΦΑΛΑΙΑ, χωρίς τόνους (επιτρέπεται κενό, π.χ. 'ΑΓΙΟΣ ΒΑΣΙΛΗΣ')
+   c = κατηγορία (μια νέα κατηγορία εμφανίζεται αυτόματα ως κουμπί)
+   h = βοηθητική φράση
+   d = δυσκολία: 1 Εύκολο, 2 Μέτριο, 3 Δύσκολο
+   ========================================================= */
+const WORDS=[
+ {w:'ΔΕΝΤΡΟ',c:'Στολισμός',h:'Το στολίζουμε με λαμπάκια και μπάλες',d:1},
+ {w:'ΑΣΤΕΡΙ',c:'Στολισμός',h:'Λάμπει στην κορυφή του δέντρου',d:1},
+ {w:'ΜΠΑΛΑ',c:'Στολισμός',h:'Στρογγυλό στολίδι που κρέμεται στα κλαδιά',d:1},
+ {w:'ΚΕΡΙ',c:'Στολισμός',h:'Το ανάβουμε και δίνει φως',d:1},
+ {w:'ΛΑΜΠΑΚΙΑ',c:'Στολισμός',h:'Μικρά φωτάκια που αναβοσβήνουν',d:2},
+ {w:'ΚΑΡΑΒΑΚΙ',c:'Στολισμός',h:'Ελληνικό έθιμο: το στολίζουμε αντί για δέντρο',d:2},
+ {w:'ΚΑΜΠΑΝΑ',c:'Στολισμός',h:'Χτυπάει και κάνει «ντιν-νταν»',d:2},
+ {w:'ΣΤΟΛΙΔΙΑ',c:'Στολισμός',h:'Όλα όσα κρεμάμε στο δέντρο',d:3},
+ {w:'ΓΙΡΛΑΝΤΑ',c:'Στολισμός',h:'Μακρύ στολίδι που κρέμεται σαν αλυσίδα',d:3},
+ {w:'ΚΑΡΥΔΙ',c:'Φαγητά & Γλυκά',h:'Μπαίνει μέσα και πάνω στα μελομακάρονα',d:1},
+ {w:'ΚΑΣΤΑΝΑ',c:'Φαγητά & Γλυκά',h:'Τα ψήνουμε στη φωτιά τον χειμώνα',d:1},
+ {w:'ΓΑΛΟΠΟΥΛΑ',c:'Φαγητά & Γλυκά',h:'Γεμιστό πουλί στο γιορτινό τραπέζι',d:2},
+ {w:'ΣΟΚΟΛΑΤΑ',c:'Φαγητά & Γλυκά',h:'Την πίνουμε ζεστή όταν κάνει κρύο',d:2},
+ {w:'ΜΕΛΟΜΑΚΑΡΟΝΑ',c:'Φαγητά & Γλυκά',h:'Γλυκά με μέλι και καρύδι',d:3},
+ {w:'ΚΟΥΡΑΜΠΙΕΔΕΣ',c:'Φαγητά & Γλυκά',h:'Γλυκά πασπαλισμένα με άχνη ζάχαρη',d:3},
+ {w:'ΒΑΣΙΛΟΠΙΤΑ',c:'Φαγητά & Γλυκά',h:'Την κόβουμε την Πρωτοχρονιά',d:3},
+ {w:'ΧΡΙΣΤΟΨΩΜΟ',c:'Φαγητά & Γλυκά',h:'Γιορτινό ψωμί στολισμένο με σταυρό',d:3},
+ {w:'ΕΛΑΦΙ',c:'Πρόσωπα & Ήρωες',h:'Τραβάει το έλκηθρο στον ουρανό',d:1},
+ {w:'ΑΓΓΕΛΟΣ',c:'Πρόσωπα & Ήρωες',h:'Έχει φτερά και φέρνει καλά νέα',d:1},
+ {w:'ΒΟΣΚΟΙ',c:'Πρόσωπα & Ήρωες',h:'Φύλαγαν τα πρόβατα και είδαν το αστέρι',d:2},
+ {w:'ΜΑΓΟΙ',c:'Πρόσωπα & Ήρωες',h:'Ήρθαν από την Ανατολή με δώρα',d:2},
+ {w:'ΞΩΤΙΚΑ',c:'Πρόσωπα & Ήρωες',h:'Οι βοηθοί του Αϊ-Βασίλη στο εργαστήρι',d:2},
+ {w:'ΑΓΙΟΣ ΒΑΣΙΛΗΣ',c:'Πρόσωπα & Ήρωες',h:'Φέρνει τα δώρα την Πρωτοχρονιά',d:3},
+ {w:'ΚΑΛΙΚΑΝΤΖΑΡΟΙ',c:'Πρόσωπα & Ήρωες',h:'Πειραχτήρια που βγαίνουν το Δωδεκαήμερο',d:3},
+ {w:'ΤΑΡΑΝΔΟΣ',c:'Πρόσωπα & Ήρωες',h:'Το ελάφι του Βορρά',d:3},
+ {w:'ΔΩΡΟ',c:'Έθιμα',h:'Το βρίσκουμε κάτω από το δέντρο',d:1},
+ {w:'ΚΑΛΑΝΤΑ',c:'Έθιμα',h:'Τα τραγουδάμε πόρτα-πόρτα με το τρίγωνο',d:1},
+ {w:'ΡΟΔΙ',c:'Έθιμα',h:'Το σπάμε στην πόρτα για καλή τύχη',d:1},
+ {w:'ΦΑΤΝΗ',c:'Έθιμα',h:'Εκεί γεννήθηκε ο Χριστός',d:2},
+ {w:'ΠΟΔΑΡΙΚΟ',c:'Έθιμα',h:'Το κάνει ο πρώτος επισκέπτης της χρονιάς',d:2},
+ {w:'ΦΛΟΥΡΙ',c:'Έθιμα',h:'Όποιος το βρει στη βασιλόπιτα είναι τυχερός',d:2},
+ {w:'ΠΡΩΤΟΧΡΟΝΙΑ',c:'Έθιμα',h:'Η πρώτη μέρα του χρόνου',d:3},
+ {w:'ΘΕΟΦΑΝΕΙΑ',c:'Έθιμα',h:'Ρίχνουμε τον σταυρό στη θάλασσα',d:3},
+ {w:'ΧΡΙΣΤΟΥΓΕΝΝΑ',c:'Έθιμα',h:'Η γιορτή στις 25 Δεκεμβρίου',d:3},
+ {w:'ΧΙΟΝΙ',c:'Χειμώνας',h:'Λευκό και κρύο, πέφτει από τον ουρανό',d:1},
+ {w:'ΠΑΓΟΣ',c:'Χειμώνας',h:'Νερό που έγινε στερεό από το κρύο',d:1},
+ {w:'ΓΑΝΤΙΑ',c:'Χειμώνας',h:'Ζεσταίνουν τα χέρια μας',d:1},
+ {w:'ΕΛΚΗΘΡΟ',c:'Χειμώνας',h:'Γλιστράει πάνω στο χιόνι',d:2},
+ {w:'ΤΖΑΚΙ',c:'Χειμώνας',h:'Ανάβει φωτιά και ζεσταίνει το σπίτι',d:2},
+ {w:'ΣΚΟΥΦΟΣ',c:'Χειμώνας',h:'Τον φοράμε στο κεφάλι για το κρύο',d:2},
+ {w:'ΧΙΟΝΑΝΘΡΩΠΟΣ',c:'Χειμώνας',h:'Τον φτιάχνουμε με χιόνι και καρότο',d:3},
+ {w:'ΧΙΟΝΟΝΙΦΑΔΑ',c:'Χειμώνας',h:'Κάθε μία έχει έξι άκρες',d:3},
+ {w:'ΧΙΟΝΟΠΟΛΕΜΟΣ',c:'Χειμώνας',h:'Παιχνίδι με μπάλες από χιόνι',d:3}
+];
+const LETTERS='ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ'.split('');
+const MAX=6, PARTS=['hat','scarf','arms','nose','face','head'];
+const LEVELS=[[1,'Εύκολο'],[2,'Μέτριο'],[3,'Δύσκολο']];
+const CATS=['Όλες',...new Set(WORDS.map(x=>x.c))];
+const $=id=>document.getElementById(id);
+let level=1,cat='Όλες',cur=null,guessed=new Set(),wrong=0,over=false,hintUsed=false;
+let wins=0,losses=0,streak=0,best=0,sound=true,actx=null;
+const used={};
+
+const chip=(t,on)=>`<button class="chip" aria-pressed="${on}">${t}</button>`;
+function drawChips(){
+  $('lvl').innerHTML='<span>Δυσκολία:</span>'+LEVELS.map(([v,t])=>chip(t,v===level)).join('');
+  $('cats').innerHTML='<span>Κατηγορία:</span>'+CATS.map(c=>chip(c,c===cat)).join('');
+  $('lvl').querySelectorAll('.chip').forEach((b,i)=>b.onclick=()=>{level=LEVELS[i][0];drawChips();newWord()});
+  $('cats').querySelectorAll('.chip').forEach((b,i)=>b.onclick=()=>{cat=CATS[i];drawChips();newWord()});
+}
+
+function pick(){
+  let pool=WORDS.filter(x=>x.d===level&&(cat==='Όλες'||x.c===cat));
+  if(!pool.length)pool=WORDS.filter(x=>cat==='Όλες'||x.c===cat);
+  const key=level+'|'+cat;used[key]=used[key]||new Set();
+  let left=pool.filter(x=>!used[key].has(x.w));
+  if(!left.length){used[key].clear();left=pool.filter(x=>!cur||x.w!==cur.w);if(!left.length)left=pool}
+  const w=left[Math.floor(Math.random()*left.length)];used[key].add(w.w);return w;
+}
+
+function newWord(){
+  cur=pick();guessed=new Set();wrong=0;over=false;hintUsed=false;
+  $('tag').textContent=cur.c;$('hint').textContent='';
+  $('keys').innerHTML=LETTERS.map(L=>`<button class="k" data-l="${L}" aria-label="Γράμμα ${L}">${L}</button>`).join('');
+  $('keys').querySelectorAll('.k').forEach(b=>b.onclick=()=>guess(b.dataset.l,b));
+  render();
+}
+
+function render(){
+  const letters=[...cur.w].filter(ch=>ch!==' ');
+  $('word').innerHTML=cur.w.split(' ').map(part=>'<span class="wg">'+[...part].map(ch=>{
+    if(guessed.has(ch))return `<span class="slot on">${ch}</span>`;
+    if(over)return `<span class="slot miss">${ch}</span>`;
+    return '<span class="slot"></span>';}).join('')+'</span>').join('');
+  $('word').setAttribute('aria-label','Λέξη: '+[...cur.w].map(ch=>ch===' '?' / ':(guessed.has(ch)||over?ch:'κενό')).join(' '));
+  $('dots').innerHTML=Array.from({length:MAX},(_,i)=>`<span class="dot${i<wrong?' lost':''}"></span>`).join('');
+  $('dots').setAttribute('aria-label',`${MAX-wrong} από ${MAX} ζωές`);
+  PARTS.forEach((p,i)=>$('p-'+p).classList.toggle('gone',i<wrong));
+  $('melt').style.transform=`scaleY(${1-wrong*.07})`;
+  $('puddle').style.transform=`scaleX(${.15+wrong*.14})`;
+  $('hb').disabled=over||hintUsed||wrong>=MAX-1;
+  $('stats').innerHTML=`<span>Νίκες <b>${wins}</b></span><span>Ήττες <b>${losses}</b></span><span>Σερί <b>${streak}</b></span><span>Καλύτερο σερί <b>${best}</b></span>`;
+  if(!over&&letters.every(ch=>guessed.has(ch)))end(true);
+}
+
+function guess(L,b){
+  if(over||guessed.has(L))return;
+  guessed.add(L);b.disabled=true;
+  if(cur.w.includes(L)){b.classList.add('ok');b.setAttribute('aria-label',`Γράμμα ${L}, σωστό`);beep([660,880],.09,'triangle')}
+  else{b.classList.add('bad');b.setAttribute('aria-label',`Γράμμα ${L}, λάθος`);wrong++;beep([220,170],.12,'square',.05)}
+  render();
+  if(!over&&wrong>=MAX)end(false);
+}
+
+function end(win){
+  over=true;
+  $('keys').querySelectorAll('.k:not(:disabled)').forEach(b=>{b.disabled=true;b.classList.add('idle')});
+  if(win){wins++;streak++;best=Math.max(best,streak);beep([523,659,784,1047],.14,'triangle');burst()}
+  else{losses++;streak=0;beep([392,330,262,196],.2,'sine')}
+  render();
+  const W=['Μπράβο!','Τέλεια!','Πανέξυπνος/η!','Χρόνια Πολλά, νικητή!','Υπέροχα!'];
+  $('box').className='box'+(win?'':' lose');
+  $('mt').textContent=win?W[Math.floor(Math.random()*W.length)]:'Ο χιονάνθρωπος έλιωσε!';
+  $('mm').textContent=win?(wrong===0?'Χωρίς κανένα λάθος! Η λέξη ήταν:':'Βρήκες τη λέξη:'):'Δεν πειράζει, την επόμενη φορά θα τα καταφέρεις! Η λέξη ήταν:';
+  $('mw').textContent=cur.w;
+  setTimeout(()=>{$('modal').classList.add('show');$('mb').focus()},win?700:900);
+}
+
+$('hb').onclick=()=>{
+  if(over||hintUsed||wrong>=MAX-1)return;
+  hintUsed=true;wrong++;
+  $('hint').innerHTML='';const b=document.createElement('b');b.textContent='Βοήθεια: ';$('hint').append(b,cur.h);
+  beep([500],.1,'sine');render();
+};
+$('nb').onclick=newWord;
+$('mb').onclick=()=>{$('modal').classList.remove('show');newWord()};
+$('modal').onclick=e=>{if(e.target===$('modal')){$('modal').classList.remove('show');newWord()}};
+$('snd').onclick=()=>{sound=!sound;$('snd').setAttribute('aria-pressed',sound);$('snd').textContent='♪ Ήχος: '+(sound?'Ναι':'Όχι')};
+
+function beep(freqs,dur,type,vol=.08){
+  if(!sound)return;
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended')actx.resume();
+    freqs.forEach((f,i)=>{
+      const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+i*dur;
+      o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur*.95);
+      o.connect(g).connect(actx.destination);o.start(t);o.stop(t+dur);
+    });
+  }catch(e){}
+}
+
+/* Χιόνι και κομφετί */
+const cv=$('fx'),cx=cv.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
+let flakes=[],conf=[],fc='#fff',frame=0,dpr=Math.min(devicePixelRatio||1,2);
+function size(){cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+  flakes=Array.from({length:Math.round(innerWidth/14)},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1+Math.random()*2.6,s:.3+Math.random()*.9,p:Math.random()*6}))}
+const ro=new ResizeObserver(size);ro.observe(document.body);
+function burst(){if(reduce.matches)return;const C=['#c8102e','#17703f','#f2c14e','#ffffff','#36c47b'];
+  for(let i=0;i<160;i++)conf.push({x:innerWidth/2,y:innerHeight*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*12-3,c:C[i%5],r:Math.random()*6,life:120+Math.random()*60,a:Math.random()*6})}
+function tick(){
+  cx.clearRect(0,0,innerWidth,innerHeight);
+  if(frame++%60===0)fc=getComputedStyle($('probe')).color;
+  if(!reduce.matches){cx.fillStyle=fc;for(const f of flakes){f.y+=f.s;f.p+=.02;f.x+=Math.sin(f.p)*.4;
+    if(f.y>innerHeight+5){f.y=-5;f.x=Math.random()*innerWidth}cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()}}
+  conf=conf.filter(p=>p.life-->0);
+  for(const p of conf){p.vy+=.3;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=.2;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-4,-2.5,8+p.r,5);cx.restore()}
+  requestAnimationFrame(tick);
+}
+
+drawChips();newWord();size();tick();
+}
+</script>
+</body>
+</html>

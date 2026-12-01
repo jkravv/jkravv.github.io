@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Χιονοπόλεμος με τα Ξωτικά</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ζωηρό, αστείο παιχνίδι στόχευσης για παιδιά
+   IDEA: χιονισμένο πάρκο· ξωτικά ξεπροβάλλουν πίσω από χιονοχαρακώματα
+   PICTURE: τρεις σειρές από οχυρά χιονιού σε βάθος, έλατα, το γάντι του παίκτη κάτω
+   COLOUR and TYPE: κόκκινο γιορτής, πράσινο ξωτικών, χρυσό · Comfortaa + Noto Sans
+   LAYOUT: κόκκινη μπάρα με επιλογές, μεγάλη οθόνη παιχνιδιού, ενδείξεις πάνω και υπόμνημα κάτω */
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f7f3,#0b261d);--panel:light-dark(#ffffff,#11392c);--ink:light-dark(#10291f,#f1f7f3);
+--muted:light-dark(#4a6156,#b5ccc0);--hdr:light-dark(#b3122e,#6e0b1e);--red:light-dark(#c8102e,#ff5a68);
+--green:light-dark(#17703f,#36c47b);--line:light-dark(#d3e1d8,#255541)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(16px,2.4vw,32px) max(3vw,12px)}.wrap{max-width:1500px;margin:0 auto}
+header.band{background:var(--hdr);color:#fff;padding-bottom:20px}
+h1{font:700 clamp(28px,4.4vw,46px)/1.05 Comfortaa,sans-serif;margin:0 0 6px;text-wrap:balance}
+.sub{margin:0 0 16px;font-size:17px;opacity:.92}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tools>span{font-weight:600;font-size:15px;margin-right:4px}
+.chip{font:600 15px "Noto Sans",sans-serif;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.1);color:#fff;cursor:pointer}
+.chip[aria-pressed=true]{background:#fff;color:#8f0e25;border-color:#fff}.chip:disabled{opacity:.5}
+button:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.08);padding:clamp(10px,1.2vw,16px)}
+.hud{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 20px;padding:2px 6px 10px}
+.hud .v{font:700 clamp(20px,2.6vw,28px)/1 Comfortaa,sans-serif}.hud .l{font-size:13px;color:var(--muted);display:block}
+.lives{color:var(--red);letter-spacing:2px}
+.stage{position:relative;width:min(100%,calc((100vh - 110px) * 16 / 9));aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#bfe0f2;margin:0 auto}
+#cv{position:absolute;inset:0;width:100%;height:100%;cursor:none;touch-action:none}
+.over{position:absolute;inset:0;display:grid;place-items:center;background:rgba(6,18,36,.55);padding:16px;text-align:center;color:#fff}
+.over[hidden]{display:none}
+.over h2{font:700 clamp(24px,4vw,40px)/1.1 Comfortaa,sans-serif;margin:0 0 10px}
+.over p{margin:0 auto 16px;max-width:520px;font-size:clamp(15px,1.8vw,18px)}
+.over .big{font:700 clamp(36px,6vw,64px)/1 Comfortaa,sans-serif;color:#f2c14e;margin:4px 0 10px}
+.btn{font:700 18px "Noto Sans",sans-serif;min-height:54px;padding:12px 28px;border-radius:16px;border:0;background:#17703f;color:#fff;cursor:pointer;box-shadow:0 4px 0 #0d4a29}
+.btn:hover{background:#1d8a4e}
+.btn.sm{font-size:15px;min-height:44px;padding:8px 16px;background:transparent;color:var(--green);border:2px solid var(--green);box-shadow:none}
+.btn.sm:disabled{opacity:.45}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;padding:14px 8px 4px;font-weight:600}
+.legend span{display:flex;align-items:center;gap:8px}.legend svg{width:32px;height:32px}
+.note{font-size:13px;color:var(--muted);text-align:center;margin:16px 0 0}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Χιονοπόλεμος με τα Ξωτικά</h1>
+  <p class="sub">Σημάδεψε με το ποντίκι και κάνε κλικ για να ρίξεις χιονόμπαλα. Κάνε κλικ και στις χιονόμπαλες που έρχονται για να τις σταματήσεις!</p>
+  <div class="tools" id="tools"></div>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <section class="card" aria-label="Παιχνίδι">
+    <div class="hud">
+      <div><span class="l">Πόντοι</span><span class="v" id="sc">0</span></div>
+      <div><span class="l">Ζωές</span><span class="v lives" id="lv"></span></div>
+      <div><span class="l">Χρόνος</span><span class="v" id="tm">60</span></div>
+      <div><span class="l">Ευστοχία</span><span class="v" id="ac">–</span></div>
+      <div><span class="l">Ρεκόρ</span><span class="v" id="bs">0</span></div>
+      <button class="btn sm" id="pz" disabled>❚❚ Παύση</button>
+    </div>
+    <div class="stage">
+      <canvas id="cv" aria-label="Χιονισμένο πάρκο με ξωτικά πίσω από χιονοχαρακώματα"></canvas>
+      <div class="over" id="ov"><div>
+        <h2 id="ot">Χιονοπόλεμος!</h2>
+        <div class="big" id="ob" hidden></div>
+        <p id="op">Τα ξωτικά κρύβονται πίσω από τα χιόνια. Πέτυχέ τα όταν ξεπροβάλλουν και σταμάτα τις χιονόμπαλές τους με κλικ πριν σε βρουν! Μην πετύχεις τον τάρανδο!</p>
+        <button class="btn" id="go">▶ Ξεκίνα</button>
+      </div></div>
+    </div>
+    <div class="legend" aria-label="Υπόμνημα">
+      <span><svg viewBox="0 0 40 40"><path d="M10 18 Q20 -2 32 10 L28 18Z" fill="#1f8a4c"/><circle cx="20" cy="24" r="10" fill="#f6c9a0"/></svg>Ξωτικό · 10 πόντοι</span>
+      <span><svg viewBox="0 0 40 40"><path d="M10 18 Q20 -2 32 10 L28 18Z" fill="#f2c14e"/><circle cx="20" cy="24" r="10" fill="#f6c9a0"/></svg>Χρυσό ξωτικό · 30 πόντοι</span>
+      <span><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="#fff" stroke="#9fb4c4" stroke-width="2"/></svg>Σταμάτα χιονόμπαλα · 5 πόντοι</span>
+      <span><svg viewBox="0 0 40 40"><circle cx="20" cy="24" r="11" fill="#8a5a32"/><circle cx="20" cy="30" r="4" fill="#e01b2f"/><path d="M12 14 L8 4 M12 10 L5 9 M28 14 L32 4 M28 10 L35 9" stroke="#6b4226" stroke-width="3"/></svg>Τάρανδος · μην τον πετύχεις (−10)</span>
+    </div>
+  </section>
+  <p class="note">Οι χιονόμπαλες ξαναγεμίζουν μόνες τους. Λειτουργεί με ποντίκι και με άγγιγμα σε tablet ή διαδραστικό πίνακα.</p>
+</div></main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+/* Ρυθμίσεις δυσκολίας: κάθε πόσο εμφανίζεται ξωτικό, πιθανότητα να ρίξει, πόσο γρήγορα έρχεται η χιονόμπαλα */
+const LEVELS=[{n:'Εύκολο',every:1.15,throwP:.35,inc:2.1,up:2.2},{n:'Μέτριο',every:.9,throwP:.55,inc:1.65,up:1.8},{n:'Δύσκολο',every:.7,throwP:.75,inc:1.3,up:1.45}];
+const W=960,H=540,TIME=60,MAXAMMO=6;
+const SPOTS=[[230,250,.6],[480,250,.6],[730,250,.6],[330,335,.8],[640,335,.8],[150,430,1],[810,430,1]];
+let diff=0,phase='ready',score=0,lives=3,time=TIME,ammo=MAXAMMO,regen=0,spawnT=0,elapsed=0,shots=0,hits=0;
+let elves=[],balls=[],incoming=[],pops=[],splats=[],bits=[],deer=null,deerT=8,shake=0,mouse={x:W/2,y:H/2},sound=true,actx=null;
+let best=[0,0,0];try{best=JSON.parse(localStorage.getItem('xiono-best')||'[0,0,0]')}catch(e){}
+const cv=$('cv'),g=cv.getContext('2d'),bg=document.createElement('canvas');let sc=1;
+
+function tools(){
+  const lock=phase==='play'||phase==='pause';
+  $('tools').innerHTML='<span>Δυσκολία:</span>'+LEVELS.map((L,i)=>`<button class="chip" aria-pressed="${i===diff}"${lock?' disabled':''}>${L.n}</button>`).join('')+`<button class="chip" aria-pressed="${sound}">♪ Ήχος: ${sound?'Ναι':'Όχι'}</button>`;
+  $('tools').querySelectorAll('.chip').forEach((b,i)=>b.onclick=i<LEVELS.length?()=>{diff=i;tools();hud()}:()=>{sound=!sound;tools()});
+}
+function hud(){$('sc').textContent=score;$('lv').textContent='♥'.repeat(Math.max(0,lives))||'–';$('tm').textContent=Math.ceil(time);$('bs').textContent=best[diff];$('ac').textContent=shots?Math.round(hits/shots*100)+'%':'–'}
+
+function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);sc=cv.width/W;bg.width=cv.width;bg.height=cv.height;drawBg()}
+const ro=new ResizeObserver(fit);ro.observe(cv);
+
+function tree(b,x,y,s){b.fillStyle='#6b4226';b.fillRect(x-5*s,y-4*s,10*s,16*s);for(let k=0;k<3;k++){b.fillStyle=k%2?'#1d6b45':'#175a3a';b.beginPath();b.moveTo(x,y-(95-k*24)*s);b.lineTo(x+(30+k*10)*s,y-(40-k*16)*s);b.lineTo(x-(30+k*10)*s,y-(40-k*16)*s);b.fill();
+  b.fillStyle='#fff';b.beginPath();b.moveTo(x,y-(95-k*24)*s);b.lineTo(x+(12+k*4)*s,y-(72-k*20)*s);b.lineTo(x-(12+k*4)*s,y-(72-k*20)*s);b.fill()}}
+function drawBg(){
+  const b=bg.getContext('2d');b.setTransform(sc,0,0,sc,0,0);
+  const sky=b.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#8ec9ea');sky.addColorStop(.5,'#d6eef9');b.fillStyle=sky;b.fillRect(0,0,W,H);
+  b.fillStyle='#fff6d6';b.beginPath();b.arc(840,70,34,0,7);b.fill();
+  b.fillStyle='#e9f3f9';b.beginPath();b.moveTo(0,210);b.quadraticCurveTo(250,140,520,200);b.quadraticCurveTo(760,150,960,195);b.lineTo(960,H);b.lineTo(0,H);b.fill();
+  [[60,215,.7],[120,225,.9],[380,205,.6],[600,208,.7],[900,212,.8],[860,220,.6]].forEach(([x,y,s])=>tree(b,x,y,s));
+  b.fillStyle='#f7fbfd';b.beginPath();b.moveTo(0,240);b.quadraticCurveTo(480,215,960,240);b.lineTo(960,H);b.lineTo(0,H);b.fill();
+  b.fillStyle='#e6f0f6';b.beginPath();b.ellipse(480,520,620,70,0,0,7);b.fill();
+}
+
+const fortTop=s=>s[1]-60*s[2];
+function drawFort(sp){const [x,y,s]=sp,w=170*s,h=62*s;
+  g.fillStyle='#ffffff';g.strokeStyle='#b8cfdd';g.lineWidth=2*s;
+  g.beginPath();g.moveTo(x-w/2,y);g.lineTo(x-w/2,y-h*.7);
+  for(let i=0;i<5;i++){const bx=x-w/2+i*w/5;g.quadraticCurveTo(bx+w/10,y-h-6*s*(i%2),bx+w/5,y-h*.72)}
+  g.lineTo(x+w/2,y);g.closePath();g.fill();g.stroke();
+  g.fillStyle='#dbe8f1';g.fillRect(x-w/2,y-8*s,w,8*s);
+  g.strokeStyle='#d3e3ee';g.lineWidth=1.5*s;g.beginPath();for(let i=1;i<4;i++){g.moveTo(x-w/2+8*s,y-h*.25*i+4*s);g.lineTo(x+w/2-8*s,y-h*.25*i+4*s)}g.stroke();
+}
+function drawElf(e){
+  const [x,,s]=SPOTS[e.spot],top=fortTop(SPOTS[e.spot]);
+  const r=e.state==='rise'?e.t/.22:e.state==='down'?1-e.t/.22:e.state==='hit'?Math.max(0,1-Math.max(0,e.t-.45)/.25):1;
+  const y=top+(1-r)*110*s;
+  g.save();g.translate(x,y);g.scale(s,s);
+  if(e.state==='hit')g.rotate(Math.sin(e.t*30)*.15);
+  g.fillStyle=e.gold?'#d4a017':'#1f8a4c';g.fillRect(-26,-10,52,60);
+  g.fillStyle='#c8102e';g.fillRect(-26,6,52,7);
+  g.fillStyle='#f6c9a0';g.beginPath();g.moveTo(-26,-34);g.lineTo(-42,-46);g.lineTo(-24,-24);g.moveTo(26,-34);g.lineTo(42,-46);g.lineTo(24,-24);g.fill();
+  g.beginPath();g.arc(0,-32,25,0,7);g.fill();
+  g.fillStyle='#f4a3a3';g.beginPath();g.arc(-14,-24,5,0,7);g.arc(14,-24,5,0,7);g.fill();
+  if(e.state==='hit'){g.strokeStyle='#222';g.lineWidth=3;for(const ex of[-9,9]){g.beginPath();g.moveTo(ex-4,-38);g.lineTo(ex+4,-30);g.moveTo(ex+4,-38);g.lineTo(ex-4,-30);g.stroke()}
+    g.fillStyle='#fff';g.beginPath();g.arc(6,-44,12,0,7);g.arc(-8,-40,9,0,7);g.fill();
+    g.fillStyle='#f2c14e';for(let k=0;k<3;k++){const a=e.t*6+k*2.1;g.beginPath();g.arc(Math.cos(a)*28,-72+Math.sin(a)*6,4,0,7);g.fill()}}
+  else{g.fillStyle='#222';g.beginPath();g.arc(-9,-34,3.2,0,7);g.arc(9,-34,3.2,0,7);g.fill();
+    g.strokeStyle='#8a3b2b';g.lineWidth=2.5;g.beginPath();g.arc(0,-26,8,.2,Math.PI-.2);g.stroke()}
+  g.fillStyle=e.gold?'#f2c14e':'#1f8a4c';g.beginPath();g.moveTo(-26,-46);g.quadraticCurveTo(0,-104,40,-82);g.lineTo(24,-50);g.fill();
+  g.fillStyle='#fff';g.fillRect(-28,-54,56,10);g.beginPath();g.arc(42,-82,8,0,7);g.fill();
+  if(e.state==='up'&&e.willThrow&&e.t>e.throwAt-.5&&!e.thrown){g.fillStyle='#fff';g.strokeStyle='#9fb4c4';g.lineWidth=2;g.beginPath();g.arc(34,-30-Math.min(1,(e.t-e.throwAt+.5)*2)*30,11,0,7);g.fill();g.stroke()}
+  g.restore();
+}
+function drawDeer(){if(!deer)return;const {x,y}=deer,s=.85,leg=Math.sin(deer.ph*10)*8;
+  g.save();g.translate(x,y);g.scale(s*(deer.v>0?1:-1),s);if(deer.hit>0)g.rotate(Math.sin(deer.hit*40)*.1);
+  g.strokeStyle='#6b4226';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(-30,0);g.lineTo(-30+leg,40);g.moveTo(-14,0);g.lineTo(-14-leg,40);g.moveTo(22,0);g.lineTo(22+leg,40);g.moveTo(36,0);g.lineTo(36-leg,40);g.stroke();
+  g.fillStyle='#8a5a32';g.beginPath();g.ellipse(4,-6,46,22,0,0,7);g.fill();g.fillStyle='#f1e1c8';g.beginPath();g.ellipse(4,4,30,10,0,0,7);g.fill();
+  g.fillStyle='#8a5a32';g.beginPath();g.moveTo(34,-14);g.lineTo(50,-46);g.lineTo(62,-40);g.lineTo(48,-8);g.fill();g.beginPath();g.ellipse(62,-48,18,12,.3,0,7);g.fill();
+  g.strokeStyle='#5e3818';g.lineWidth=4;g.beginPath();g.moveTo(56,-58);g.lineTo(48,-86);g.moveTo(51,-74);g.lineTo(38,-80);g.moveTo(66,-58);g.lineTo(72,-86);g.moveTo(70,-74);g.lineTo(84,-80);g.stroke();
+  g.fillStyle='#e01b2f';g.beginPath();g.arc(79,-43,6,0,7);g.fill();g.fillStyle='#222';g.beginPath();g.arc(64,-52,2.6,0,7);g.fill();
+  g.fillStyle='#c8102e';g.fillRect(36,-28,16,7);g.fillStyle='#f2c14e';g.beginPath();g.arc(44,-18,5,0,7);g.fill();
+  g.restore()}
+function snowball(x,y,r){g.fillStyle='#fff';g.strokeStyle='#9fb4c4';g.lineWidth=Math.max(1.5,r*.12);g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke();g.fillStyle='#e4eef5';g.beginPath();g.arc(x+r*.3,y+r*.3,r*.45,0,7);g.fill()}
+
+function start(){score=0;lives=3;time=TIME;ammo=MAXAMMO;regen=0;spawnT=.6;elapsed=0;shots=0;hits=0;elves=[];balls=[];incoming=[];pops=[];splats=[];bits=[];deer=null;deerT=7;
+  phase='play';$('ov').hidden=true;$('pz').disabled=false;$('pz').textContent='❚❚ Παύση';tools();hud();beep([523,659,784],.1,'triangle');
+  try{cv.closest('.card').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}
+function pause(){
+  if(phase==='play'){phase='pause';$('ot').textContent='Παύση';$('ob').hidden=true;$('op').textContent='Ζέστανε τα χέρια σου! Πάτησε «Συνέχεια» όταν είσαι έτοιμος/η.';$('go').textContent='▶ Συνέχεια';$('ov').hidden=false;$('pz').textContent='▶ Συνέχεια'}
+  else if(phase==='pause'){phase='play';$('ov').hidden=true;$('pz').textContent='❚❚ Παύση'}}
+function end(){phase='over';$('pz').disabled=true;const rec=score>best[diff];if(rec){best[diff]=score;try{localStorage.setItem('xiono-best',JSON.stringify(best))}catch(e){}}
+  tools();hud();$('ot').textContent=lives<=0?'Σε θάψανε στο χιόνι!':'Τέλος χρόνου!';$('ob').hidden=false;$('ob').textContent=score+' πόντοι';
+  $('op').textContent=(rec&&score>0?'Νέο ρεκόρ! ':'')+(shots?`Ευστοχία ${Math.round(hits/shots*100)}%. `:'')+(score>=200?'Είσαι πρωταθλητής/τρια του χιονοπόλεμου!':score>=80?'Πολύ καλό σημάδι!':'Συνέχισε την εξάσκηση, θα τα καταφέρεις!');
+  $('go').textContent='↻ Παίξε ξανά';$('ov').hidden=false;beep(rec?[523,659,784,1047]:[392,330,262],.15,'triangle')}
+$('go').onclick=()=>{phase==='pause'?pause():start()};$('pz').onclick=pause;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase==='play')pause()});
+
+function toGame(e){const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
+cv.addEventListener('pointermove',e=>{mouse=toGame(e)});
+cv.addEventListener('pointerdown',e=>{
+  mouse=toGame(e);if(phase!=='play')return;
+  if(ammo<1){pops.push({x:mouse.x,y:mouse.y,t:'Περίμενε χιονόμπαλες!',c:'#c8102e',l:.9});beep([150],.06,'square',.03);return}
+  ammo--;
+  for(const b of incoming){const r=incR(b)+16,[bx,by]=incPos(b);if(Math.hypot(mouse.x-bx,mouse.y-by)<r){b.dead=true;score+=5;burst(bx,by,'#fff',14);pops.push({x:bx,y:by,t:'+5',c:'#17703f',l:1});beep([900,1200],.05,'triangle');hud();return}}
+  shots++;balls.push({x0:W/2+120,y0:H+10,tx:mouse.x,ty:mouse.y,t:0,dur:.38+ (H-mouse.y)/H*.12});beep([300,220],.05,'sine',.05);hud();
+});
+
+function depth(y){return Math.max(.5,Math.min(1.05,.55+(y-240)/200*.45))}
+function incPos(b){const k=b.t*b.t;return [b.x0+(b.tx-b.x0)*k,b.y0+(b.ty-b.y0)*k-Math.sin(Math.PI*b.t)*60]}
+function incR(b){return 8*b.s+b.t*b.t*70}
+function burst(x,y,c,n){for(let i=0;i<n;i++)bits.push({x,y,vx:(Math.random()-.5)*360,vy:-Math.random()*260,l:1,c})}
+
+function spawnElf(){
+  const L=LEVELS[diff],free=SPOTS.map((_,i)=>i).filter(i=>!elves.some(e=>e.spot===i));if(!free.length)return;
+  const spot=free[Math.floor(Math.random()*free.length)],gold=Math.random()<.1,up=L.up*(gold?.6:1)*(1-elapsed/TIME*.25)*(.8+Math.random()*.4);
+  elves.push({spot,gold,state:'rise',t:0,up,willThrow:!gold&&Math.random()<L.throwP,throwAt:.6+Math.random()*(up-.9),thrown:false});
+}
+function land(b){
+  const x=b.tx,y=b.ty;
+  if(deer&&deer.hit<=0&&Math.abs(x-deer.x-4)<52&&y>deer.y-70&&y<deer.y+30){deer.hit=.6;score=Math.max(0,score-10);pops.push({x,y,t:'Όχι τον τάρανδο! −10',c:'#c8102e',l:1.3});burst(x,y,'#fff',12);beep([200,160],.12,'square',.04);hud();return}
+  const order=elves.map(e=>e).sort((a,b2)=>SPOTS[b2.spot][2]-SPOTS[a.spot][2]);
+  for(const e of order){if(e.state==='hit'||e.state==='down')continue;const sp=SPOTS[e.spot],s=sp[2],top=fortTop(sp);
+    const r=e.state==='rise'?e.t/.22:1,head=top-115*s*r+(1-r)*0;
+    if(Math.abs(x-sp[0])<38*s&&y>head&&y<top+6){e.state='hit';e.t=0;hits++;const p=e.gold?30:10;score+=p;
+      pops.push({x,y:y-10,t:'+'+p,c:e.gold?'#b8860b':'#17703f',l:1.1});burst(x,y,'#fff',18);if(e.gold)burst(x,y,'#f2c14e',14);beep(e.gold?[784,988,1319]:[660,880],.07,'triangle');hud();return}}
+  for(const sp of SPOTS){const s=sp[2];if(Math.abs(x-sp[0])<85*s&&y>fortTop(sp)-4&&y<sp[1]){burst(x,y,'#fff',8);beep([180],.04,'sine',.03);return}}
+  burst(x,y,'#fff',8);
+}
+function update(dt){
+  bits=bits.filter(p=>(p.l-=dt*1.6)>0);bits.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=600*dt});
+  pops=pops.filter(p=>(p.l-=dt)>0);pops.forEach(p=>p.y-=30*dt);
+  splats=splats.filter(s=>(s.l-=dt*.55)>0);if(shake>0)shake-=dt;
+  if(phase!=='play')return;
+  const L=LEVELS[diff];elapsed+=dt;time-=dt;
+  if(ammo<MAXAMMO){regen+=dt;if(regen>=.55){regen=0;ammo++}}else regen=0;
+  spawnT-=dt;if(spawnT<=0){spawnElf();spawnT=L.every*(1-elapsed/TIME*.3)*(.7+Math.random()*.6)}
+  for(const e of elves){e.t+=dt;
+    if(e.state==='rise'&&e.t>=.22){e.state='up';e.t=0}
+    else if(e.state==='up'){
+      if(e.willThrow&&!e.thrown&&e.t>=e.throwAt){e.thrown=true;const sp=SPOTS[e.spot];
+        incoming.push({x0:sp[0]+34*sp[2],y0:fortTop(sp)-60*sp[2],s:sp[2],tx:180+Math.random()*600,ty:300+Math.random()*180,t:0,dur:L.inc*(1-elapsed/TIME*.2)});beep([250],.05,'sine',.03)}
+      if(e.t>=e.up){e.state='down';e.t=0}}
+    else if(e.state==='down'&&e.t>=.22)e.gone=true;
+    else if(e.state==='hit'&&e.t>=.75)e.gone=true}
+  elves=elves.filter(e=>!e.gone);
+  for(const b of balls){b.t+=dt/b.dur;if(b.t>=1){b.dead=true;land(b)}}balls=balls.filter(b=>!b.dead);
+  for(const b of incoming){b.t+=dt/b.dur;if(b.t>=1&&!b.dead){b.dead=true;lives--;shake=.35;
+    splats.push({x:b.tx,y:b.ty,l:1,r:90+Math.random()*30,seed:Math.random()*6});beep([140,110],.16,'sawtooth',.05);hud()}}
+  incoming=incoming.filter(b=>!b.dead);
+  deerT-=dt;if(!deer&&deerT<=0){const v=Math.random()<.5?1:-1;deer={x:v>0?-100:W+100,y:385,v:v*(110+Math.random()*40),ph:0,hit:0}}
+  if(deer){deer.x+=deer.v*dt;deer.ph+=dt;if(deer.hit>0)deer.hit-=dt;if(deer.x<-140||deer.x>W+140){deer=null;deerT=9+Math.random()*7}}
+  if(lives<=0||time<=0){time=Math.max(0,time);hud();end();return}
+  if(Math.floor(time)!==Math.floor(time+dt))hud();
+}
+function draw(){
+  g.setTransform(1,0,0,1,0,0);g.drawImage(bg,0,0);g.setTransform(sc,0,0,sc,0,0);
+  if(shake>0)g.translate((Math.random()-.5)*12,(Math.random()-.5)*12);
+  const rows=[[0,1,2],[3,4],[5,6]];
+  rows.forEach((row,ri)=>{
+    elves.filter(e=>row.includes(e.spot)).forEach(e=>{const sp=SPOTS[e.spot];g.save();g.beginPath();g.rect(0,0,W,sp[1]-10*sp[2]);g.clip();drawElf(e);g.restore()});
+    row.forEach(i=>drawFort(SPOTS[i]));
+    if(ri===1)drawDeer();
+  });
+  for(const b of balls){const k=b.t,x=b.x0+(b.tx-b.x0)*k,y=b.y0+(b.ty-b.y0)*k-Math.sin(Math.PI*k)*90,r=22+(14*depth(b.ty)-22)*k;snowball(x,y,r)}
+  for(const b of incoming){const [x,y]=incPos(b),r=incR(b);if(b.t>.5){g.strokeStyle='rgba(200,16,46,'+(.25+.5*(b.t-.5))+')';g.lineWidth=4;g.beginPath();g.arc(x,y,r+10,0,7);g.stroke()}snowball(x,y,r)}
+  for(const p of bits){g.globalAlpha=p.l;g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,4,0,7);g.fill()}g.globalAlpha=1;
+  const a=Math.atan2(mouse.y-(H+10),mouse.x-(W/2+120));g.save();g.translate(W/2+120,H+30);g.rotate(a+Math.PI/2);
+  g.fillStyle='#c8102e';g.beginPath();g.ellipse(0,-40,30,38,0,0,7);g.fill();g.beginPath();g.ellipse(-26,-38,10,18,-.5,0,7);g.fill();
+  g.fillStyle='#fff';g.fillRect(-30,-12,60,16);if(ammo>0)snowball(0,-80,16);g.restore();
+  for(const s of splats){g.globalAlpha=Math.min(1,s.l*1.3);g.fillStyle='#fff';g.beginPath();for(let i=0;i<14;i++){const an=i/14*Math.PI*2,rr=s.r*(.75+.35*Math.sin(i*2.3+s.seed));g.lineTo(s.x+Math.cos(an)*rr,s.y+Math.sin(an)*rr)}g.closePath();g.fill();
+    g.fillStyle='#e8f1f7';g.beginPath();g.arc(s.x+s.r*.2,s.y+s.r*.15,s.r*.4,0,7);g.fill()}g.globalAlpha=1;
+  g.textAlign='center';g.font='700 26px Comfortaa, sans-serif';
+  for(const p of pops){g.globalAlpha=Math.min(1,p.l);g.lineWidth=5;g.strokeStyle='#fff';g.strokeText(p.t,p.x,p.y);g.fillStyle=p.c;g.fillText(p.t,p.x,p.y)}g.globalAlpha=1;
+  for(let i=0;i<MAXAMMO;i++){const x=28+i*34,y=H-28;if(i<ammo)snowball(x,y,13);else{g.strokeStyle='rgba(60,90,110,.5)';g.lineWidth=2;g.setLineDash([4,4]);g.beginPath();g.arc(x,y,13,0,7);g.stroke();g.setLineDash([])}}
+  if(phase==='play'||phase==='ready'||phase==='over'){const {x,y}=mouse;g.strokeStyle='#c8102e';g.lineWidth=3;g.beginPath();g.arc(x,y,16,0,7);g.moveTo(x-26,y);g.lineTo(x-8,y);g.moveTo(x+8,y);g.lineTo(x+26,y);g.moveTo(x,y-26);g.lineTo(x,y-8);g.moveTo(x,y+8);g.lineTo(x,y+26);g.stroke()}
+}
+let last=0;function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(loop)}
+
+function beep(freqs,dur,type,vol=.06){
+  if(!sound)return;
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
+    freqs.forEach((f,i)=>{const o=actx.createOscillator(),gn=actx.createGain(),t=actx.currentTime+i*dur;
+      o.type=type;o.frequency.value=f;gn.gain.setValueAtTime(vol,t);gn.gain.exponentialRampToValueAtTime(.0001,t+dur*.95);
+      o.connect(gn).connect(actx.destination);o.start(t);o.stop(t+dur)})}catch(e){}
+}
+tools();hud();fit();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

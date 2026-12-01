@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ποδόσφαιρο Ξωτικών</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: αστείο, γρήγορο, ανταγωνιστικό για δύο παιδιά
+   IDEA: χιονισμένο γήπεδο του Βόρειου Πόλου· δύο ξωτικά με μεγάλα κεφάλια παίζουν ένας εναντίον ενός
+   PICTURE: κερκίδες με χιονάνθρωπους, εστίες με δίχτυα, προβολείς, χιόνι
+   COLOUR and TYPE: πράσινο ξωτικού (Π1) εναντίον κόκκινου (Π2), χρυσό · Comfortaa + Noto Sans
+   LAYOUT: κόκκινη μπάρα, πίνακας σκορ, μεγάλο γήπεδο, χειριστήρια δύο παικτών δεξιά-αριστερά από κάτω */
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f7f3,#0b261d);--panel:light-dark(#ffffff,#11392c);--ink:light-dark(#10291f,#f1f7f3);
+--muted:light-dark(#4a6156,#b5ccc0);--hdr:light-dark(#b3122e,#6e0b1e);--red:light-dark(#c8102e,#ff5a68);
+--green:light-dark(#17703f,#36c47b);--line:light-dark(#d3e1d8,#255541);--key:light-dark(#ffffff,#174a39)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(16px,2.4vw,32px) max(3vw,12px)}.wrap{max-width:1500px;margin:0 auto}
+header.band{background:var(--hdr);color:#fff;padding-bottom:20px}
+h1{font:700 clamp(28px,4.4vw,46px)/1.05 Comfortaa,sans-serif;margin:0 0 6px;text-wrap:balance}
+.sub{margin:0 0 16px;font-size:17px;opacity:.92}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tools>span{font-weight:600;font-size:15px;margin:0 4px 0 8px}
+.chip{font:600 15px "Noto Sans",sans-serif;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.1);color:#fff;cursor:pointer}
+.chip[aria-pressed=true]{background:#fff;color:#8f0e25;border-color:#fff}.chip:disabled{opacity:.5}
+button:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.08);padding:clamp(10px,1.2vw,16px)}
+.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:0 6px 10px}
+.team{display:flex;align-items:center;gap:12px;font:700 clamp(16px,2vw,22px) Comfortaa,sans-serif}
+.team.r{justify-content:flex-end;text-align:right}
+.team .g{font-size:clamp(34px,5vw,54px);line-height:1;min-width:1.2em;text-align:center;color:#fff;border-radius:14px;padding:4px 12px}
+.p1 .g{background:#17903f}.p2 .g{background:#c8102e}
+.team small{display:block;font:600 13px "Noto Sans",sans-serif;color:var(--muted)}
+.clock{font:700 clamp(24px,3.4vw,36px) Comfortaa,sans-serif;background:light-dark(#10291f,#000);color:#f2c14e;border-radius:12px;padding:6px 16px;font-variant-numeric:tabular-nums}
+.stage{position:relative;width:min(100%,calc((100vh - 120px) * 16 / 9));aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#123;margin:0 auto}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.over{position:absolute;inset:0;display:grid;place-items:center;background:rgba(6,18,36,.62);padding:16px;text-align:center;color:#fff;overflow:auto}
+.over[hidden]{display:none}
+.over h2{font:700 clamp(24px,4vw,42px)/1.1 Comfortaa,sans-serif;margin:0 0 12px}
+.over p{margin:0 auto 14px;max-width:600px;font-size:clamp(14px,1.8vw,18px)}
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:620px;margin:0 auto 16px;text-align:left}
+.keys div{background:rgba(255,255,255,.1);border-radius:14px;padding:10px 14px;font-size:clamp(13px,1.6vw,16px)}
+.keys b{display:block;font:700 17px Comfortaa,sans-serif;margin-bottom:4px}
+.keys .k1 b{color:#7dff8a}.keys .k2 b{color:#ff8a8a}
+kbd{display:inline-block;min-width:26px;padding:1px 6px;border-radius:6px;background:#fff;color:#10291f;font:700 13px "Noto Sans",sans-serif;text-align:center;margin:1px}
+.btn{font:700 18px "Noto Sans",sans-serif;min-height:54px;padding:12px 28px;border-radius:16px;border:0;background:#17703f;color:#fff;cursor:pointer;box-shadow:0 4px 0 #0d4a29}
+.btn:hover{background:#1d8a4e}
+.pads{display:flex;justify-content:space-between;gap:16px;margin-top:12px;flex-wrap:wrap}
+.pad{display:grid;grid-template-columns:repeat(4,minmax(64px,90px));gap:8px}
+.pad button{min-height:64px;border-radius:16px;border:3px solid var(--line);background:var(--key);color:var(--ink);font:700 15px "Noto Sans",sans-serif;cursor:pointer;box-shadow:0 4px 0 var(--line);touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button b{display:block;font-size:24px;line-height:1}
+.pad.g1 button{border-color:#17903f}.pad.g2 button{border-color:#c8102e}
+.pad button.on{transform:translateY(3px);box-shadow:none;background:color-mix(in srgb,#f2c14e 30%,var(--key))}
+.pad.off{opacity:.35;pointer-events:none}
+.note{font-size:13px;color:var(--muted);text-align:center;margin:16px 0 0}
+@media(max-width:700px){.keys{grid-template-columns:1fr}.pad{grid-template-columns:repeat(4,minmax(0,1fr))}.pads{flex-direction:column}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Ποδόσφαιρο Ξωτικών</h1>
+  <p class="sub">Ένας εναντίον ενός στο χιονισμένο γήπεδο του Βόρειου Πόλου! Βάλε περισσότερα γκολ μέχρι να λήξει ο χρόνος.</p>
+  <div class="tools" id="tools"></div>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <section class="card" aria-label="Παιχνίδι">
+    <div class="score" aria-live="polite">
+      <div class="team p1"><span class="g" id="s1">0</span><span>Πράσινο Ξωτικό<small id="n1">Παίκτης 1</small></span></div>
+      <div class="clock" id="clk">1:30</div>
+      <div class="team p2 r"><span>Κόκκινο Ξωτικό<small id="n2">Παίκτης 2</small></span><span class="g" id="s2">0</span></div>
+    </div>
+    <div class="stage">
+      <canvas id="cv" aria-label="Γήπεδο ποδοσφαίρου με δύο ξωτικά"></canvas>
+      <div class="over" id="ov"><div>
+        <h2 id="ot">Ποδόσφαιρο Ξωτικών</h2>
+        <p id="op">Τρέξε, πήδα, σούταρε και κάνε κεφαλιές! Όποιος βάλει τα περισσότερα γκολ κερδίζει.</p>
+        <div class="keys" id="keyhelp">
+          <div class="k1"><b>Πράσινο Ξωτικό (αριστερά)</b>Κίνηση <kbd>A</kbd> <kbd>D</kbd> · Άλμα <kbd>W</kbd> · Σουτ <kbd>S</kbd> ή <kbd>Space</kbd></div>
+          <div class="k2" id="k2"><b>Κόκκινο Ξωτικό (δεξιά)</b>Κίνηση <kbd>←</kbd> <kbd>→</kbd> · Άλμα <kbd>↑</kbd> · Σουτ <kbd>↓</kbd> ή <kbd>Enter</kbd></div>
+        </div>
+        <button class="btn" id="go">▶ Σέντρα!</button>
+      </div></div>
+    </div>
+    <div class="pads">
+      <div class="pad g1" data-p="0" role="group" aria-label="Κουμπιά Πράσινου Ξωτικού">
+        <button data-k="l" aria-label="Αριστερά"><b>◀</b></button><button data-k="r" aria-label="Δεξιά"><b>▶</b></button><button data-k="j" aria-label="Άλμα"><b>▲</b>Άλμα</button><button data-k="k" aria-label="Σουτ"><b>●</b>Σουτ</button>
+      </div>
+      <div class="pad g2" data-p="1" id="pad2" role="group" aria-label="Κουμπιά Κόκκινου Ξωτικού">
+        <button data-k="k" aria-label="Σουτ"><b>●</b>Σουτ</button><button data-k="j" aria-label="Άλμα"><b>▲</b>Άλμα</button><button data-k="l" aria-label="Αριστερά"><b>◀</b></button><button data-k="r" aria-label="Δεξιά"><b>▶</b></button>
+      </div>
+    </div>
+  </section>
+  <p class="note">Δύο παίκτες στο ίδιο πληκτρολόγιο ή στον διαδραστικό πίνακα με τα κουμπιά. Με «Αντίπαλος: Υπολογιστής» παίζει ένα παιδί μόνο του.</p>
+</div></main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const W=960,H=540,GROUND=468,GOALW=62,CROSS=300,BR=17,G=1500,GB=1050,SPEED=300,JUMP=640;
+const TIMES=[[60,'1′'],[90,'1½′'],[180,'3′']];
+let ti=1,cpu=false,cpuLvl=1,sound=true,actx=null,phase='ready',clock=90,pauseT=0,score=[0,0],msg='',msgT=0,shake=0,crowd=0;
+let P=[],ball,parts=[],flakes=[];
+const cv=$('cv'),g=cv.getContext('2d'),bg=document.createElement('canvas');let sc=1;
+
+function tools(){
+  const lock=phase==='play'||phase==='goal'||phase==='pause';
+  $('tools').innerHTML='<span>Αντίπαλος:</span>'+[['Φίλος',false],['Υπολογιστής',true]].map(([n,v])=>`<button class="chip" data-a="${v}" aria-pressed="${cpu===v}"${lock?' disabled':''}>${n}</button>`).join('')+
+    (cpu?'<span>Δυσκολία:</span>'+['Εύκολο','Μέτριο','Δύσκολο'].map((n,i)=>`<button class="chip" data-l="${i}" aria-pressed="${cpuLvl===i}"${lock?' disabled':''}>${n}</button>`).join(''):'')+
+    '<span>Διάρκεια:</span>'+TIMES.map(([s,n],i)=>`<button class="chip" data-t="${i}" aria-pressed="${ti===i}"${lock?' disabled':''}>${n}</button>`).join('')+
+    `<button class="chip" id="pz"${phase==='play'||phase==='pause'?'':' disabled'}>${phase==='pause'?'▶ Συνέχεια':'❚❚ Παύση'}</button><button class="chip" id="sn" aria-pressed="${sound}">♪ Ήχος: ${sound?'Ναι':'Όχι'}</button>`;
+  $('tools').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{cpu=b.dataset.a==='true';tools();labels()});
+  $('tools').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{cpuLvl=+b.dataset.l;tools()});
+  $('tools').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{ti=+b.dataset.t;clock=TIMES[ti][0];hud();tools()});
+  $('pz').onclick=pause;$('sn').onclick=()=>{sound=!sound;tools()};
+}
+function labels(){$('n2').textContent=cpu?'Υπολογιστής':'Παίκτης 2';$('pad2').classList.toggle('off',cpu);$('k2').style.opacity=cpu?.4:1}
+const fmt=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+function hud(){$('s1').textContent=score[0];$('s2').textContent=score[1];$('clk').textContent=fmt(clock)}
+
+function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);sc=cv.width/W;bg.width=cv.width;bg.height=cv.height;drawBg()}
+const ro=new ResizeObserver(fit);ro.observe(cv);
+
+function drawBg(){
+  const b=bg.getContext('2d');b.setTransform(sc,0,0,sc,0,0);
+  const sky=b.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#0e2244');sky.addColorStop(.5,'#2b5a8a');b.fillStyle=sky;b.fillRect(0,0,W,H);
+  for(let i=0;i<40;i++){b.fillStyle='rgba(255,255,255,.7)';b.fillRect((i*211)%W,(i*67)%120,2,2)}
+  for(const x of[90,870]){b.fillStyle='#4a5560';b.fillRect(x-4,20,8,210);b.fillStyle='#eef6ff';b.fillRect(x-30,14,60,22);b.fillStyle='rgba(255,250,220,.12)';b.beginPath();b.moveTo(x-30,36);b.lineTo(x+(x<480?320:-320),GROUND);b.lineTo(x+(x<480?120:-120),GROUND);b.fill()}
+  b.fillStyle='#5a2a2a';b.fillRect(0,170,W,140);
+  for(let r=0;r<4;r++){b.fillStyle=r%2?'#6e3434':'#7d3c3c';b.fillRect(0,180+r*32,W,30)}
+  b.fillStyle='#c8102e';b.fillRect(300,128,360,42);b.fillStyle='#f2c14e';b.fillRect(300,128,360,5);b.fillRect(300,165,360,5);
+  b.fillStyle='#fff';b.font='700 22px Comfortaa, sans-serif';b.textAlign='center';b.textBaseline='middle';b.fillText('ΚΥΠΕΛΛΟ ΒΟΡΕΙΟΥ ΠΟΛΟΥ',480,150);
+  b.fillStyle='#e9f3f8';b.fillRect(0,300,W,30);
+  const grass=b.createLinearGradient(0,320,0,H);grass.addColorStop(0,'#e6f2ea');grass.addColorStop(1,'#cfe6d6');b.fillStyle=grass;b.fillRect(0,326,W,H-326);
+  for(let i=0;i<8;i++){b.fillStyle=i%2?'rgba(120,170,130,.12)':'rgba(255,255,255,.18)';b.beginPath();b.moveTo(i*120,326);b.lineTo(i*120+120,326);b.lineTo(i*130+130-40,H);b.lineTo(i*130-40,H);b.fill()}
+  b.strokeStyle='rgba(255,255,255,.9)';b.lineWidth=3;b.beginPath();b.moveTo(480,330);b.lineTo(480,GROUND+4);b.stroke();b.beginPath();b.ellipse(480,GROUND-30,120,36,0,0,7);b.stroke();
+  b.fillStyle='#b9d5c2';b.fillRect(0,GROUND,W,H-GROUND);b.fillStyle='#fff';b.fillRect(0,GROUND,W,4);
+}
+function crowdDraw(t){
+  const C=['#c8102e','#17903f','#f2c14e','#2a7de1','#ffffff','#8e3fbf'];
+  for(let r=0;r<4;r++)for(let i=0;i<34;i++){const x=14+i*28+(r%2)*14,j=crowd>0?Math.abs(Math.sin(t*14+i*1.7+r))*crowd*10:Math.sin(t*2+i+r)*1.2,y=198+r*32-j;
+    g.fillStyle='#fff';g.beginPath();g.arc(x,y,9,0,7);g.fill();g.fillStyle=C[(i*7+r*3)%6];g.fillRect(x-8,y-14,16,5);g.fillStyle='#222';g.fillRect(x-3,y-2,2,2);g.fillRect(x+2,y-2,2,2)}
+}
+function goalDraw(left){
+  const x0=left?0:W-GOALW,fx=left?GOALW:W-GOALW;
+  g.fillStyle='rgba(255,255,255,.18)';g.fillRect(x0,CROSS,GOALW,GROUND-CROSS);
+  g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1.5;g.beginPath();
+  for(let x=x0;x<=x0+GOALW;x+=12){g.moveTo(x,CROSS);g.lineTo(x,GROUND)}for(let y=CROSS;y<=GROUND;y+=12){g.moveTo(x0,y);g.lineTo(x0+GOALW,y)}g.stroke();
+  g.fillStyle='#fff';g.fillRect(left?0:W-GOALW,CROSS-6,GOALW,12);g.fillStyle='#c8102e';for(let x=0;x<GOALW;x+=14)g.fillRect((left?0:W-GOALW)+x,CROSS-6,7,12);
+  g.fillStyle='#fff';g.fillRect(fx-5,CROSS-6,10,GROUND-CROSS+6);g.fillStyle='#c8102e';for(let y=CROSS;y<GROUND;y+=24)g.fillRect(fx-5,y,10,12);
+}
+
+function reset(kick){
+  P=[{x:250,y:GROUND,vx:0,vy:0,dir:1,kt:0,hit:false,on:true,run:0,col:'#17903f',hat:'#1f8a4c',num:1,inp:{}},
+     {x:W-250,y:GROUND,vx:0,vy:0,dir:-1,kt:0,hit:false,on:true,run:0,col:'#c8102e',hat:'#a00d26',num:2,inp:{}}];
+  ball={x:W/2,y:200,vx:kick?(Math.random()<.5?-1:1)*30:0,vy:0,rot:0};
+}
+function start(){score=[0,0];clock=TIMES[ti][0];reset(true);phase='play';$('ov').hidden=true;msg='Σέντρα!';msgT=1.2;tools();hud();whistle();
+  try{cv.closest('.card').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}
+function pause(){if(phase==='play'){phase='pause';$('ot').textContent='Παύση';$('op').textContent='Ώρα για ζεστή σοκολάτα! Πάτησε «Συνέχεια» όταν είστε έτοιμοι.';$('keyhelp').hidden=false;$('go').textContent='▶ Συνέχεια';$('ov').hidden=false;tools()}
+  else if(phase==='pause'){phase='play';$('ov').hidden=true;tools()}}
+function end(){phase='over';tools();whistle(true);
+  const [a,b]=score;$('ot').textContent=a===b?'Ισοπαλία!':a>b?'Νίκη για το Πράσινο Ξωτικό!':`Νίκη για το Κόκκινο Ξωτικό${cpu?' (Υπολογιστής)':''}!`;
+  $('op').textContent=`Τελικό σκορ ${a} – ${b}. ${a===b?'Πολύ ωραίο ματς, κανείς δεν υποχώρησε!':'Μπράβο και στους δύο για το ματς!'}`;
+  $('keyhelp').hidden=true;$('go').textContent='↻ Νέο ματς';$('ov').hidden=false;if(a!==b)burst(W/2,200,60)}
+$('go').onclick=()=>{phase==='pause'?pause():start()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase==='play')pause()});
+
+/* Είσοδος */
+const KEYS={KeyA:[0,'l'],KeyD:[0,'r'],KeyW:[0,'j'],KeyS:[0,'k'],Space:[0,'k'],ArrowLeft:[1,'l'],ArrowRight:[1,'r'],ArrowUp:[1,'j'],ArrowDown:[1,'k'],Enter:[1,'k'],NumpadEnter:[1,'k'],Numpad0:[1,'k']};
+const held=[{},{}],btn=[{},{}];
+addEventListener('keydown',e=>{if(e.code==='KeyP'&&(phase==='play'||phase==='pause')){pause();return}const m=KEYS[e.code];if(!m)return;if(phase==='play'||phase==='goal')e.preventDefault();if(m[0]===1&&cpu)return;held[m[0]][m[1]]=true});
+addEventListener('keyup',e=>{const m=KEYS[e.code];if(m)held[m[0]][m[1]]=false});
+document.querySelectorAll('.pad').forEach(pd=>{const p=+pd.dataset.p;pd.querySelectorAll('button').forEach(b=>{const k=b.dataset.k;
+  const on=e=>{e.preventDefault();b.classList.add('on');btn[p][k]=true;try{b.setPointerCapture(e.pointerId)}catch(_){}},off=()=>{b.classList.remove('on');btn[p][k]=false};
+  b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off)})});
+const inp=(p,k)=>held[p][k]||btn[p][k];
+
+/* Υπολογιστής */
+function ai(p,o){
+  const me=P[p],L=[{react:.55,jump:.25,err:50},{react:.8,jump:.5,err:25},{react:1,jump:.8,err:8}][cpuLvl];
+  const home=me.dir===1?140:W-140,ownGoalSide=me.dir===-1;
+  const bx=ball.x+ball.vx*.25,danger=ownGoalSide?ball.x>W/2:ball.x<W/2;
+  let tx=bx-me.dir*(32+L.err*Math.sin(Date.now()/900));
+  if(danger&&(ownGoalSide?ball.vx>200:ball.vx<-200))tx=(home+ball.x)/2;
+  if(ownGoalSide?tx>W-80:tx<80)tx=home;
+  const r={l:false,r:false,j:false,k:false};
+  if(Math.random()<L.react){if(tx<me.x-10)r.l=true;else if(tx>me.x+10)r.r=true}
+  const dx=ball.x-me.x,front=dx*me.dir>0;
+  if(Math.abs(dx)<120&&ball.y<GROUND-110&&ball.vy>-100&&Math.random()<L.jump*.12)r.j=true;
+  if(front&&Math.abs(dx)<70&&ball.y>GROUND-90)r.k=true;
+  return r;
+}
+
+/* Φυσική */
+function playerStep(p,i,dt){
+  const c=(i===1&&cpu)?ai(1,0):{l:inp(i,'l'),r:inp(i,'r'),j:inp(i,'j'),k:inp(i,'k')};
+  if(phase!=='play'){c.l=c.r=c.j=c.k=false}
+  if(c.l&&!c.r){p.vx=-SPEED}else if(c.r&&!c.l){p.vx=SPEED}else p.vx*=Math.pow(.0005,dt);
+  if(c.j&&p.on){p.vy=-JUMP;p.on=false;beep([300,420],.05,'sine',.03)}
+  if(c.k&&p.kt<=0&&!p.kprev){p.kt=.26;p.hit=false}p.kprev=c.k;
+  if(p.kt>0)p.kt-=dt;
+  p.vy+=G*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+  if(p.y>=GROUND){p.y=GROUND;p.vy=0;p.on=true}
+  p.x=Math.max(30,Math.min(W-30,p.x));
+  if((p.x<GOALW+20||p.x>W-GOALW-20)&&p.y-104<CROSS+6&&p.y>CROSS){p.y=CROSS+110;p.vy=Math.max(0,p.vy)}
+  if(Math.abs(p.vx)>20&&p.on)p.run+=dt*14;
+  if(p.kt>.08&&!p.hit){const fx=p.x+p.dir*36,fy=p.y-16,d=Math.hypot(ball.x-fx,ball.y-fy);
+    if(d<BR+30){p.hit=true;const low=ball.y>p.y-60;ball.vx=p.dir*(760+Math.random()*80)+p.vx*.3;ball.vy=low?-(430+Math.random()*140):-180;ball.x=fx+p.dir*(BR+6);kickSnd();burst(ball.x,ball.y,6)}}
+}
+function circ(cx,cy,r,p,head){
+  const dx=ball.x-cx,dy=ball.y-cy,d=Math.hypot(dx,dy);if(d>=r+BR||d===0)return;
+  const nx=dx/d,ny=dy/d;ball.x=cx+nx*(r+BR);ball.y=cy+ny*(r+BR);
+  const rvx=ball.vx-p.vx,rvy=ball.vy-p.vy,vn=rvx*nx+rvy*ny;
+  if(vn<0){ball.vx-=1.6*vn*nx;ball.vy-=1.6*vn*ny}
+  ball.vx+=p.vx*.25;if(head){ball.vx+=nx*140;ball.vy+=ny*140-60;if(Math.abs(vn)>120)bump()}
+}
+function rectHit(x0,y0,x1,y1){
+  const cx=Math.max(x0,Math.min(ball.x,x1)),cy=Math.max(y0,Math.min(ball.y,y1)),dx=ball.x-cx,dy=ball.y-cy,d=Math.hypot(dx,dy);
+  if(d>=BR)return;const nx=d?dx/d:0,ny=d?dy/d:-1;ball.x=cx+nx*BR;ball.y=cy+ny*BR;const vn=ball.vx*nx+ball.vy*ny;if(vn<0){ball.vx-=1.7*vn*nx;ball.vy-=1.7*vn*ny;bump()}
+}
+function ballStep(dt){
+  ball.vy+=GB*dt;ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.rot+=ball.vx*dt/BR;
+  if(ball.y>GROUND-BR){ball.y=GROUND-BR;if(Math.abs(ball.vy)>80)bump();ball.vy=-ball.vy*.68;if(Math.abs(ball.vy)<60)ball.vy=0;ball.vx*=.985}
+  if(ball.y<BR){ball.y=BR;ball.vy=Math.abs(ball.vy)*.7}
+  if(ball.x<BR){ball.x=BR;ball.vx=Math.abs(ball.vx)*.6}if(ball.x>W-BR){ball.x=W-BR;ball.vx=-Math.abs(ball.vx)*.6}
+  rectHit(0,CROSS-6,GOALW+5,CROSS+6);rectHit(W-GOALW-5,CROSS-6,W,CROSS+6);
+  for(const p of P){circ(p.x,p.y-74,32,p,true);circ(p.x,p.y-28,22,p,false)}
+  const sp=Math.hypot(ball.vx,ball.vy);if(sp>1150){ball.vx*=1150/sp;ball.vy*=1150/sp}
+  if(phase==='play'){if(ball.x<GOALW-6&&ball.y>CROSS+8)goal(1);else if(ball.x>W-GOALW+6&&ball.y>CROSS+8)goal(0)}
+}
+function goal(t){score[t]++;hud();phase='goal';pauseT=2.2;msg='ΓΚΟΟΟΛ!';msgT=2.2;shake=.4;crowd=1;cheer();burst(ball.x,ball.y,40);
+  for(const p of P){p.kt=0}}
+function step(dt){
+  if(phase==='play'){clock-=dt;if(clock<=0){clock=0;hud();end();return}if(Math.ceil(clock)!==Math.ceil(clock+dt))hud();if(Math.ceil(clock)===10&&Math.ceil(clock+dt)===11){msg='Τελευταία 10 δευτερόλεπτα!';msgT=1.6}}
+  if(phase==='goal'){pauseT-=dt;if(pauseT<=0){reset(false);ball.vx=(score[0]>score[1]?1:-1)*20;phase='play';msg='';whistle()}}
+  if(phase!=='play'&&phase!=='goal')return;
+  const n=3,h=dt/n;
+  for(let s=0;s<n;s++){P.forEach((p,i)=>playerStep(p,i,h));
+    const a=P[0],b=P[1],dx=b.x-a.x;if(Math.abs(dx)<48&&Math.abs(a.y-b.y)<90){const push=(48-Math.abs(dx))/2*Math.sign(dx||1);a.x-=push;b.x+=push}
+    ballStep(h)}
+}
+
+/* Σχεδίαση */
+function drawElf(p,t){
+  const {x,y,dir}=p,lift=GROUND-y;
+  g.fillStyle='rgba(0,0,0,'+Math.max(.05,.22-lift/900)+')';g.beginPath();g.ellipse(x,GROUND+3,30-lift/30,7,0,0,7);g.fill();
+  g.save();g.translate(x,y);
+  const kick=p.kt>0?Math.sin((1-p.kt/.26)*Math.PI):0,sw=p.on?Math.sin(p.run)*.5:.3;
+  const leg=(ang,front)=>{g.save();g.translate(dir*(front?6:-6),-30);g.rotate(ang*dir);g.fillStyle='#fff';g.fillRect(-6,0,12,18);g.fillStyle='#2b1a10';g.fillRect(-7,18,14,10);g.beginPath();g.ellipse(dir*7,26,11,6,0,0,7);g.fill();g.restore()};
+  leg(-sw*.6,false);leg(kick>0?-kick*1.5:sw*.6,true);
+  g.fillStyle=p.col;g.beginPath();g.roundRect?g.roundRect(-20,-62,40,36,10):g.rect(-20,-62,40,36);g.fill();
+  g.fillStyle='#fff';g.font='700 18px Comfortaa, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(p.num,0,-44);
+  g.fillStyle='#2b2b2b';g.fillRect(-20,-30,40,8);
+  g.fillStyle='#f6c9a0';g.beginPath();g.arc(-dir*22,-50+(p.on?Math.sin(p.run)*3:-8),7,0,7);g.arc(dir*22,-50-(p.on?Math.sin(p.run)*3:8),7,0,7);g.fill();
+  g.fillStyle='#f6c9a0';g.beginPath();g.moveTo(-28,-82);g.lineTo(-48,-96);g.lineTo(-26,-70);g.moveTo(28,-82);g.lineTo(48,-96);g.lineTo(26,-70);g.fill();
+  g.beginPath();g.arc(0,-78,32,0,7);g.fill();
+  g.fillStyle='#f4a3a3';g.beginPath();g.arc(-16,-68,6,0,7);g.arc(16,-68,6,0,7);g.fill();
+  const ex=Math.max(-1,Math.min(1,(ball.x-x)/200))*4,ey=Math.max(-1,Math.min(1,(ball.y-(y-80))/200))*4;
+  g.fillStyle='#fff';g.beginPath();g.ellipse(-11,-82,8,9,0,0,7);g.ellipse(11,-82,8,9,0,0,7);g.fill();
+  g.fillStyle='#222';g.beginPath();g.arc(-11+ex,-82+ey,4,0,7);g.arc(11+ex,-82+ey,4,0,7);g.fill();
+  g.strokeStyle='#8a3b2b';g.lineWidth=3;g.beginPath();if(phase==='goal')g.arc(0,-66,9,0,Math.PI);else g.arc(0,-68,8,.25,Math.PI-.25);g.stroke();
+  g.fillStyle=p.hat;g.beginPath();g.moveTo(-32,-92);g.quadraticCurveTo(-4,-150,dir*-44+0,-140);g.quadraticCurveTo(10,-128,32,-92);g.fill();
+  g.fillStyle='#fff';g.beginPath();g.roundRect?g.roundRect(-34,-100,68,13,6):g.rect(-34,-100,68,13);g.fill();g.beginPath();g.arc(dir*-44,-140,8,0,7);g.fill();
+  g.restore();
+}
+function drawBall(){
+  g.fillStyle='rgba(0,0,0,'+Math.max(.04,.2-(GROUND-ball.y)/1500)+')';g.beginPath();g.ellipse(ball.x,GROUND+3,BR-(GROUND-ball.y)/40,5,0,0,7);g.fill();
+  g.save();g.translate(ball.x,ball.y);g.rotate(ball.rot);
+  g.fillStyle='#fff';g.strokeStyle='#9fb4c4';g.lineWidth=2;g.beginPath();g.arc(0,0,BR,0,7);g.fill();g.stroke();
+  g.fillStyle='#c8102e';for(let i=0;i<5;i++){const a=i/5*Math.PI*2;g.beginPath();g.arc(Math.cos(a)*11,Math.sin(a)*11,4,0,7);g.fill()}
+  g.fillStyle='#17903f';g.beginPath();for(let i=0;i<5;i++){const a=i/5*Math.PI*2-Math.PI/2;g.lineTo(Math.cos(a)*6,Math.sin(a)*6)}g.fill();
+  g.restore();
+  if(ball.y<-4){g.fillStyle='#f2c14e';g.beginPath();g.moveTo(ball.x,6);g.lineTo(ball.x-8,20);g.lineTo(ball.x+8,20);g.fill()}
+}
+function burst(x,y,n){const C=['#c8102e','#17903f','#f2c14e','#fff','#2a7de1'];for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*500,vy:-Math.random()*450,l:1,c:C[i%5]})}
+flakes=Array.from({length:60},()=>({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2,s:20+Math.random()*30,p:Math.random()*6}));
+function draw(t,dt){
+  g.setTransform(1,0,0,1,0,0);g.drawImage(bg,0,0);g.setTransform(sc,0,0,sc,0,0);
+  if(shake>0){shake-=dt;g.translate((Math.random()-.5)*10,(Math.random()-.5)*10)}
+  if(crowd>0)crowd=Math.max(0,crowd-dt*.4);
+  crowdDraw(t);goalDraw(true);goalDraw(false);
+  P.forEach(p=>drawElf(p,t));drawBall();
+  g.fillStyle='#fff';g.fillRect(0,CROSS-6,6,GROUND-CROSS);g.fillRect(W-6,CROSS-6,6,GROUND-CROSS);
+  parts=parts.filter(q=>(q.l-=dt*.9)>0);for(const q of parts){q.vy+=700*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;g.globalAlpha=q.l;g.fillStyle=q.c;g.fillRect(q.x,q.y,6,6)}g.globalAlpha=1;
+  g.fillStyle='rgba(255,255,255,.85)';for(const f of flakes){f.y+=f.s*dt;f.p+=dt;f.x+=Math.sin(f.p)*.3;if(f.y>H){f.y=-4;f.x=Math.random()*W}g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill()}
+  if(msgT>0){msgT-=dt;const big=msg==='ΓΚΟΟΟΛ!';g.save();g.translate(W/2,big?150:120);const s=big?1+Math.sin(t*10)*.05:1;g.scale(s,s);
+    g.font=`700 ${big?84:38}px Comfortaa, sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=big?10:6;g.strokeStyle='#8f0e25';g.strokeText(msg,0,0);g.fillStyle='#f2c14e';g.fillText(msg,0,0);g.restore()}
+}
+let last=0;function loop(t){const dt=Math.min(.033,(t-last)/1000||0);last=t;step(dt);draw(t/1000,dt);requestAnimationFrame(loop)}
+
+/* Ήχος */
+function ac(){actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx}
+function beep(freqs,dur,type,vol=.06){if(!sound)return;try{const a=ac();freqs.forEach((f,i)=>{const o=a.createOscillator(),gn=a.createGain(),t=a.currentTime+i*dur;o.type=type;o.frequency.value=f;gn.gain.setValueAtTime(vol,t);gn.gain.exponentialRampToValueAtTime(.0001,t+dur*.95);o.connect(gn).connect(a.destination);o.start(t);o.stop(t+dur)})}catch(e){}}
+let bumpT=0;function bump(){const n=performance.now();if(n-bumpT<70)return;bumpT=n;beep([160],.05,'sine',.05)}
+function kickSnd(){beep([120,90],.05,'square',.06)}
+function whistle(long){beep(long?[2200,2000,2200,2000,2200]:[2200,2050],.12,'sine',.04)}
+function cheer(){if(!sound)return;try{const a=ac(),len=a.sampleRate*1.6,buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.min(1,i/4000)*(1-i/len);
+  const s=a.createBufferSource(),f=a.createBiquadFilter(),gn=a.createGain();f.type='bandpass';f.frequency.value=900;gn.gain.value=.12;s.buffer=buf;s.connect(f).connect(gn).connect(a.destination);s.start()}catch(e){}beep([523,659,784,1047],.12,'triangle',.05)}
+
+reset(false);tools();labels();hud();fit();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
